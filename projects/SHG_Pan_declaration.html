@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>PAN Declaration (Exact Wording + Title) — Generator (Clear Fix)</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;max-width:980px;margin:20px auto;padding:18px;color:#111}
+    h1{margin:0 0 8px;font-size:20px;text-align:center;text-decoration:underline}
+    form{background:#fff;padding:14px;border-radius:8px;border:1px solid #eee}
+    label{display:block;margin:8px 0;font-size:14px}
+    input[type=text], input[type=date], input[type=number]{width:100%;padding:8px;border-radius:6px;border:1px solid #ddd;box-sizing:border-box}
+    .row{display:flex;gap:12px}
+    .col{flex:1}
+    button{padding:9px 12px;border-radius:8px;border:0;background:#0b5fff;color:#fff;cursor:pointer}
+    .muted{color:#555;font-size:13px}
+    .status{margin-left:12px;font-size:13px}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    table th, table td{border:1px solid #ddd;padding:6px;text-align:left}
+    .controls{display:flex;gap:8px;align-items:center;margin-top:8px}
+    .hint{background:#fffbeb;padding:8px;border-radius:6px;border:1px solid #fde68a;margin:10px 0}
+    .small{font-size:13px;color:#555}
+  </style>
+</head>
+<body>
+  <h1>PAN Declaration (Exact Wording + Title)</h1>
+  <p class="muted">This generator uses your exact wording, adds a proper title, and bolds the SHG name. Clear now empties all fields.</p>
+
+  <form id="form">
+    <label>SHG Name
+      <input type="text" id="shgName" name="shgName" placeholder="NONDIVEERAN WOMENS SELF HELP GROUP (SHG)" autocomplete="off">
+    </label>
+
+    <div class="row">
+      <div class="col">
+        <label>Number of members
+          <input type="number" id="memberCount" name="memberCount" placeholder="16" min="1" autocomplete="off">
+        </label>
+      </div>
+      <div class="col">
+        <label>Place
+          <input type="text" id="place" name="place" placeholder="KULLANCHAVADI" autocomplete="off">
+        </label>
+      </div>
+    </div>
+
+    <label>SHG Address
+      <input type="text" id="address" name="address" placeholder="Vasanangkuppam, Puliyur, Kurinjipadi Taluk, Cuddalore District, Tamil Nadu – 607301" autocomplete="off">
+    </label>
+
+    <label>Date
+      <input type="date" id="date" name="date" placeholder="04/09/2025" autocomplete="off">
+    </label>
+
+    <fieldset style="padding:10px;border:1px solid #eef;border-radius:6px;margin-top:8px">
+      <legend><strong>President</strong></legend>
+      <label>Name <input type="text" id="presidentName" name="presidentName" placeholder="Mrs. Velmozh" autocomplete="off"></label>
+      <label>Address <input type="text" id="presidentAddr" name="presidentAddr" placeholder="[Full Residential Address]" autocomplete="off"></label>
+    </fieldset>
+
+    <fieldset style="padding:10px;border:1px solid #eef;border-radius:6px;margin-top:8px">
+      <legend><strong>Secretary</strong></legend>
+      <label>Name <input type="text" id="secretaryName" name="secretaryName" placeholder="Mrs. Thilagavathi" autocomplete="off"></label>
+      <label>Address <input type="text" id="secretaryAddr" name="secretaryAddr" placeholder="[Full Residential Address]" autocomplete="off"></label>
+    </fieldset>
+
+    <div style="margin-top:12px;">
+      <label style="margin-top:8px" class="small">
+        Optional: upload logo (will embed in document)
+        <input type="file" id="logo" accept="image/*">
+      </label>
+
+      <strong style="display:block;margin-top:12px">Members (editable) — pre-populated rows</strong>
+      <div class="controls">
+        <label style="margin:0">Rows
+          <input type="number" id="rowsControl" min="1" value="16" style="width:80px; margin-left:8px">
+        </label>
+        <button type="button" id="setRows">Set rows</button>
+        <button type="button" id="autoFill">Auto-fill sample names</button>
+        <div id="memberCountNote" class="small muted"></div>
+      </div>
+      <table id="membersTable">
+        <thead><tr><th>#</th><th>Member Name</th><th>Signature line</th></tr></thead>
+        <tbody id="membersTbody"></tbody>
+      </table>
+    </div>
+
+    <div class="controls" style="margin-top:12px;">
+      <button id="generate" type="submit">Generate Word</button>
+      <button type="button" id="clearBtn" style="background:#eee;color:#222;border:1px solid #ddd">Clear</button>
+      <div id="status" class="status"></div>
+    </div>
+  </form>
+
+  <hr style="margin:18px 0">
+  <div class="small">
+    <strong>docx UMD (optional):</strong>
+    <pre>https://unpkg.com/docx@7.6.0/build/index.umd.js
+https://cdn.jsdelivr.net/npm/docx@7.6.0/build/index.umd.js</pre>
+    Save as <code>docx.umd.js</code> beside this HTML and add:
+    <pre>&lt;script src="./docx.umd.js"&gt;&lt;/script&gt;</pre>
+    before this script; page will detect and produce .docx.
+  </div>
+
+<script>
+/* Generator with Clear fix:
+   - placeholders used instead of default values
+   - Clear button empties all fields (text/date/number/file) and resets members to 16 blank rows
+   - Generation now allowed whether fields are filled or left empty (no blocking validation)
+*/
+
+(function(){
+  // Elements
+  const membersTbody = document.getElementById('membersTbody');
+  const rowsControl = document.getElementById('rowsControl');
+  const setRowsBtn = document.getElementById('setRows');
+  const autoFillBtn = document.getElementById('autoFill');
+  const status = document.getElementById('status');
+  const logoInput = document.getElementById('logo');
+  const clearBtn = document.getElementById('clearBtn');
+
+  let logoDataUrl = null;
+  let members = [];
+
+  // seed N rows
+  function seedMembers(n){
+    n = Math.max(1, Math.floor(n) || 16);
+    members = new Array(n).fill('');
+    renderMembers();
+  }
+
+  function renderMembers(){
+    membersTbody.innerHTML = '';
+    members.forEach((m, idx) => {
+      const tr = document.createElement('tr');
+      const tdIndex = document.createElement('td'); tdIndex.textContent = idx+1;
+      const tdName = document.createElement('td');
+      const input = document.createElement('input');
+      input.type = 'text'; input.value = m || ''; input.style.width = '100%';
+      input.dataset.idx = idx;
+      input.addEventListener('input', (e) => { members[Number(e.target.dataset.idx)] = e.target.value; });
+      tdName.appendChild(input);
+      const tdSign = document.createElement('td'); tdSign.textContent = '______________________';
+      tr.appendChild(tdIndex); tr.appendChild(tdName); tr.appendChild(tdSign);
+      membersTbody.appendChild(tr);
+    });
+    document.getElementById('memberCountNote').textContent = members.length + ' rows';
+    rowsControl.value = members.length;
+    const mc = document.getElementById('memberCount');
+    if (mc && !mc.value) mc.value = members.length;
+  }
+
+  // controls
+  setRowsBtn.addEventListener('click', ()=>{ const n = Math.max(1, Number(rowsControl.value) || 1); seedMembers(n); });
+
+  autoFillBtn.addEventListener('click', ()=>{
+    const sample = ["Anitha","Bhavani","Chitra","Deepa","Ezhilarasi","Fathima","Gowri","Hema","Indira","Jaya","Kala","Latha","Meena","Nandhini","Oviya","Priya"];
+    const n = Math.max(1, Number(rowsControl.value) || 16);
+    members = [];
+    for(let i=0;i<n;i++) members.push(sample[i] || '');
+    renderMembers();
+  });
+
+  // logo file -> dataURL
+  logoInput.addEventListener('change', (e)=>{
+    const f = e.target.files[0];
+    if(!f){ logoDataUrl = null; return; }
+    const r = new FileReader();
+    r.onload = ()=> { logoDataUrl = r.result; status.textContent = 'Logo loaded.'; };
+    r.onerror = ()=> { logoDataUrl = null; status.textContent = 'Logo load failed.'; };
+    r.readAsDataURL(f);
+  });
+
+  // Try load docx from CDN (non-blocking)
+  (function tryLoadDocx(){
+    if(window.docx) return;
+    const urls = [
+      "https://cdn.jsdelivr.net/npm/docx@7.6.0/build/index.umd.js",
+      "https://unpkg.com/docx@7.6.0/build/index.umd.js"
+    ];
+    let i=0;
+    function next(){ if(window.docx || i>=urls.length) return; const s=document.createElement('script'); s.src=urls[i++]; s.onload=()=>{ console.log('docx loaded from', s.src); status.textContent = 'docx library loaded — will generate .docx'; }; s.onerror=()=>{ console.warn('docx CDN failed', s.src); next(); }; document.head.appendChild(s); }
+    next();
+  })();
+
+  // escape helper
+  function escapeHtml(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function formatDate(v){ if(!v) return ''; const [y,m,d]=v.split('-'); return `${d}-${m}-${y}`; }
+
+  // Build exact declaration HTML with page break before members
+  function buildExactDeclaration(data){
+    const logoHtml = logoDataUrl ? `<div style="margin-bottom:10px;"><img src="${logoDataUrl}" style="max-width:320px;max-height:100px;"></div>` : '';
+    const css = `<style>body{font-family:Times New Roman, serif; font-size:12pt} h1{text-align:center;font-size:16pt;font-weight:bold;text-decoration:underline} .page-break{page-break-before:always;margin-top:20px} table{border-collapse:collapse;width:100%} table,th,td{border:1px solid #000;padding:6px}</style>`;
+
+    const mainBody = `
+<p>We, the undersigned members of <strong>${escapeHtml(data.shgName)}</strong>, consisting of ${escapeHtml(data.memberCount)} women associates, hereby declare the following:</p>
+
+<p>Our Self Help Group (SHG) is formed voluntarily by women members for mutual financial support, savings, and social development activities. The group is functioning under the name <strong>${escapeHtml(data.shgName)}</strong> at ${escapeHtml(data.address)}.</p>
+
+<p>The group has authorized the following persons to act jointly on behalf of the <strong>${escapeHtml(data.shgName)}</strong> for the purpose of applying for a Permanent Account Number (PAN):</p>
+
+<p><strong>Mrs. ${escapeHtml(data.presidentName)}</strong> – President/Leader<br>
+Residing at: ${escapeHtml(data.presidentAddr)}</p>
+
+<p><strong>Mrs. ${escapeHtml(data.secretaryName)}</strong> – Secretary/Representative<br>
+Residing at: ${escapeHtml(data.secretaryAddr)}</p>
+
+<p>All the information furnished in the application form and supporting documents is true and correct to the best of our knowledge.</p>
+
+<p>This declaration is executed for the purpose of obtaining a new PAN card for the Women Self Help Group to enable financial transactions, open a bank account, and avail government benefits.</p>
+
+<p><strong>Place:</strong> ${escapeHtml(data.place)}</p>
+
+<p><strong>Date:</strong> ${escapeHtml(data.dateDisp)}</p>
+`;
+
+    const membersRows = data.members.map((m,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(m)}</td><td>_________________</td></tr>`).join('');
+
+    const membersHtml = `
+<div class="page-break"></div>
+<h2>Members (Names & Signatures)</h2>
+<table><thead><tr><th>#</th><th>Name</th><th>Signature</th></tr></thead><tbody>
+${membersRows}
+</tbody></table>
+`;
+
+    return `<!doctype html><html><head><meta charset="utf-8">${css}</head><body>${logoHtml}<h1>Declaration for New PAN Card Application</h1>${mainBody}${membersHtml}</body></html>`;
+  }
+
+  // download .doc fallback
+  function downloadDoc(filename, html){
+    const BOM = '\uFEFF';
+    const blob = new Blob([BOM + html], { type: 'application/msword;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+
+  // docx generation (if docx UMD present)
+  async function generateDocx(filename, data){
+    if(!window.docx || !window.docx.Document) throw new Error('docx library not available');
+    const { Document, Packer, Paragraph, HeadingLevel, Table, TableRow, TableCell } = window.docx;
+    const doc = new Document();
+
+    const children = [];
+    children.push(new Paragraph({ text: 'Declaration for New PAN Card Application', heading: HeadingLevel.HEADING_1 }));
+    children.push(new Paragraph(''));
+    children.push(new Paragraph(`We, the undersigned members of ${data.shgName}, consisting of ${data.memberCount} women associates, hereby declare the following:`));
+    children.push(new Paragraph(''));
+    children.push(new Paragraph(`Our Self Help Group (SHG) is formed voluntarily by women members for mutual financial support, savings, and social development activities. The group is functioning under the name ${data.shgName} at ${data.address}.`));
+    children.push(new Paragraph(''));
+    children.push(new Paragraph(`The group has authorized the following persons to act jointly on behalf of the ${data.shgName} for the purpose of applying for a Permanent Account Number (PAN):`));
+    children.push(new Paragraph(''));
+    children.push(new Paragraph(`Mrs. ${data.presidentName} – President/Leader`));
+    children.push(new Paragraph(`Residing at: ${data.presidentAddr}`));
+    children.push(new Paragraph(''));
+    children.push(new Paragraph(`Mrs. ${data.secretaryName} – Secretary/Representative`));
+    children.push(new Paragraph(`Residing at: ${data.secretaryAddr}`));
+    children.push(new Paragraph(''));
+    children.push(new Paragraph('All the information furnished in the application form and supporting documents is true and correct to the best of our knowledge.'));
+    children.push(new Paragraph(''));
+    children.push(new Paragraph('This declaration is executed for the purpose of obtaining a new PAN card for the Women Self Help Group to enable financial transactions, open a bank account, and avail government benefits.'));
+    children.push(new Paragraph(''));
+    children.push(new Paragraph(`Place: ${data.place}`));
+    children.push(new Paragraph(`Date: ${data.dateDisp}`));
+
+    // page break
+    children.push(new Paragraph({ text: '', pageBreakBefore: true }));
+
+    // table
+    const tableRows = [];
+    tableRows.push(new TableRow({
+      children: [
+        new TableCell({ children: [ new Paragraph('#') ]}),
+        new TableCell({ children: [ new Paragraph('Name') ]}),
+        new TableCell({ children: [ new Paragraph('Signature') ]})
+      ]
+    }));
+    data.members.forEach((m, idx) => {
+      tableRows.push(new TableRow({
+        children: [
+          new TableCell({ children: [ new Paragraph(String(idx+1)) ] }),
+          new TableCell({ children: [ new Paragraph(m || '') ] }),
+          new TableCell({ children: [ new Paragraph('_____________________') ] })
+        ]
+      }));
+    });
+
+    const table = new Table({ rows: tableRows });
+    children.push(table);
+
+    doc.addSection({ children });
+
+    const blob = await Packer.toBlob(doc);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+
+  // initialize default rows
+  seedMembers(16);
+
+  // submit handler — ALLOWED to generate even if fields are empty (no blocking validation)
+  document.getElementById('form').addEventListener('submit', async function(ev){
+    ev.preventDefault(); status.textContent = '';
+    try {
+      const data = {
+        shgName: document.getElementById('shgName').value.trim(),
+        memberCount: (document.getElementById('memberCount').value || document.getElementById('rowsControl').value || '16').trim(),
+        address: document.getElementById('address').value.trim(),
+        place: document.getElementById('place').value.trim(),
+        date: document.getElementById('date').value,
+        dateDisp: formatDate(document.getElementById('date').value),
+        presidentName: document.getElementById('presidentName').value.trim(),
+        presidentAddr: document.getElementById('presidentAddr').value.trim(),
+        secretaryName: document.getElementById('secretaryName').value.trim(),
+        secretaryAddr: document.getElementById('secretaryAddr').value.trim()
+      };
+
+      // update members from inputs
+      document.querySelectorAll('#membersTbody input').forEach((inp, idx)=>{ members[idx] = inp.value.trim(); });
+      data.members = members.slice();
+
+      // NOTE: removed required-field blocking — we generate even when fields are empty
+
+      const safe = (data.shgName || 'SHG').replace(/[^\w\-]+/g,'_');
+      const docxName = `${safe}_PAN_Declaration.docx`;
+      const docName = `${safe}_PAN_Declaration.doc`;
+
+      if(window.docx && window.docx.Packer){
+        status.textContent = 'docx library detected — generating .docx with members on page 2...';
+        try { await generateDocx(docxName, data); status.textContent = 'Downloaded: ' + docxName; return; }
+        catch(e){ console.warn('docx generation failed, falling back to .doc', e); }
+      }
+
+      const html = buildExactDeclaration(data);
+      downloadDoc(docName, html);
+      status.textContent = 'Downloaded: ' + docName + ' (members on page 2).';
+    } catch (err) {
+      status.textContent = 'Error: ' + (err.message || err); console.error(err);
+    }
+  });
+
+  // Clear button: empty fields, clear file input, reset members to 16 blank rows
+  clearBtn.addEventListener('click', () => {
+    // clear all text, date, number inputs within the form
+    document.querySelectorAll('#form input[type="text"], #form input[type="date"], #form input[type="number"]').forEach(inp => {
+      inp.value = '';
+    });
+    // clear file input (logo)
+    const logo = document.getElementById('logo');
+    if (logo) {
+      try {
+        logo.value = '';
+      } catch {}
+      logoDataUrl = null;
+    }
+    // reset rows control and members
+    seedMembers(16);
+    // clear status
+    status.textContent = '';
+  });
+
+})();
+</script>
+</body>
+</html>

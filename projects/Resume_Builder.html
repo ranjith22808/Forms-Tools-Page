@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Resume Builder — v2.3 Buttons Below Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#0b63ff;--muted:#6b7280;--paper:#fff;--sidebar-bg:#f8fafc;--divider:#c7d2fe;--max-width:210mm;}
+body{font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;background:#eef2ff;margin:18px;color:#0f172a}
+.wrap{display:flex;gap:18px;max-width:1400px;margin:0 auto;align-items:flex-start}
+
+/* Left column now holds the inputs panel + a separate actions bar below it */
+.leftcol{width:520px;display:flex;flex-direction:column;gap:10px}
+.controls{background:#fff;padding:16px 16px 24px;border-radius:10px;box-shadow:0 6px 20px rgba(15,15,30,0.06);max-height:82vh;overflow:auto;position:relative}
+.version{position:absolute;top:10px;right:12px;font-size:11px;color:#64748b;background:#f1f5ff;border:1px solid #c7d2fe;border-radius:999px;padding:3px 8px}
+.controls h2{margin:0 0 12px 0;font-family:Montserrat,sans-serif}
+h3.ctrl{margin:16px 0 8px 0;font-weight:700;font-size:14px}
+label{display:block;margin-top:8px;font-size:13px;color:#111827}
+input[type="text"],input[type="date"],textarea,input[type="file"],select{width:100%;padding:8px;border-radius:6px;border:1px solid #d1d5db;margin-top:6px;font-size:13px}
+textarea{min-height:80px;resize:vertical}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.small{font-size:12px;padding:6px 10px}
+.helper{font-size:11px;color:#6b7280;margin-top:4px}
+
+/* Actions bar now outside the panel */
+.actions-bar{background:#fff;padding:10px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(15,15,30,0.06);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{cursor:pointer;border:0;padding:10px 12px;border-radius:8px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:#f3f5f9}
+.btn-danger{background:#fee2e2}
+
+.preview-wrap{background:var(--paper);width:var(--max-width);box-shadow:0 10px 30px rgba(0,0,0,0.12);border-radius:6px;overflow:hidden}
+.a4{width:100%;height:297mm;background:#fff;padding:18mm;display:flex;box-sizing:border-box;color:#1f2937}
+.sidebar{width:92mm;background:var(--sidebar-bg);padding:14px;display:flex;flex-direction:column;gap:12px;border-right:6px solid var(--divider);border-radius:4px}
+.main{flex:1;padding-left:22px}
+.photo-box{width:72px;height:92px;background:#ddd;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.photo-box img{width:100%;height:100%;object-fit:cover}
+.name{font-family:Montserrat,sans-serif;font-size:22pt;font-weight:700;color:#0b1724}
+.title{font-size:11pt;color:var(--muted);margin-top:6px}
+.muted-title{font-size:10px;letter-spacing:1px;color:#374151;font-weight:700;margin-bottom:6px}
+.contact-line{font-size:12px;color:#374151;margin:6px 0}
+.section{margin-bottom:12px}
+.section h3{font-size:12px;margin:0 0 8px 0;display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:1px;background:#eef2ff}
+.signature-box{margin-top:32px;text-align:right}
+.signature-name{font-family:"Brush Script MT","Pacifico",cursive;font-size:20pt;color:#111}
+.pp-table{font-size:12px;color:#374151;line-height:1.4}
+.pp-table div{margin-bottom:6px}
+.skills-main{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.skill-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;padding:6px 10px;border-radius:999px;margin:6px 6px 0 0;font-size:11px;border:1px solid #e6ecff}
+
+.pp-toggles{margin-top:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:200px;overflow:auto;padding:6px;border:1px dashed #e6e9f8;border-radius:6px;background:#fbfbff}
+.pp-toggles label{display:flex;align-items:center;gap:6px;margin:0;font-size:12px}
+
+.skill-checklist{margin-top:6px;padding:8px;border:1px dashed #d1d5db;border-radius:6px;background:#fafbff;max-height:200px;overflow:auto}
+.skill-checklist strong{display:block;margin:6px 0 4px 0}
+.skill-checklist label{margin:2px 0;display:block;font-size:12px}
+
+.list{margin-top:8px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+.list table{width:100%;border-collapse:collapse;font-size:12.5px}
+.list th,.list td{padding:8px;border-bottom:1px solid #f1f5f9;text-align:left;vertical-align:top}
+.list th{background:#f8fafc;font-weight:600}
+.row-actions{white-space:nowrap}
+
+@media print{
+  body{margin:0}
+  .leftcol{display:none}
+  .preview-wrap{box-shadow:none;width:100%}
+  .a4{height:auto;padding:20mm}
+  @page{size:A4;margin:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LEFT COLUMN: inputs panel + actions below -->
+  <div class="leftcol">
+    <div class="controls">
+      <div class="version">v2.3 • Buttons Below Panel</div>
+      <h2>Resume Builder</h2>
+
+      <!-- Identity -->
+      <label>Full name<input id="name" type="text" value="GUNA.R"></label>
+      <label>Job title<input id="title" type="text" value="Frontend Developer"></label>
+
+      <!-- Personal Profile -->
+      <h3 class="ctrl">Personal Profile</h3>
+      <div class="grid-2">
+        <label>Date of Birth<input id="dob" type="date" value="1997-08-17"></label>
+        <label>Father name<input id="pp_father" type="text" value="Mr. R.Rajendran"></label>
+        <label>Sex<input id="pp_sex" type="text" value="Female"></label>
+        <label>Blood group<input id="pp_blood" type="text" value="O positive"></label>
+        <label>Religion<input id="pp_religion" type="text" value="Hindu"></label>
+        <label>Nationality<input id="pp_nationality" type="text" value="Indian"></label>
+        <label>Marital Status<input id="pp_marital" type="text" value="Unmarried"></label>
+        <label>Languages Known<input id="pp_lang" type="text" value="Tamil and English"></label>
+        <label>Passport<input id="passport" type="text" value="N1234567 / India / 2029-06-01"></label>
+      </div>
+
+      <!-- Contact -->
+      <h3 class="ctrl">Contact</h3>
+      <div class="grid-2">
+        <label>Mobile No<input id="phone" type="text" value="+91 98765 43210"></label>
+        <label>Email ID<input id="email" type="text" value="you@example.com"></label>
+      </div>
+      <label>Address<input id="pp_curr_address" type="text" value="Chennai, India"></label>
+
+      <div class="grid-2">
+        <label>Photo<input id="photo" type="file" accept="image/*"></label>
+        <label>Signature image<input id="signature" type="file" accept="image/*"></label>
+      </div>
+
+      <!-- About + Objective with templates -->
+      <h3 class="ctrl">About & Career Objective</h3>
+      <label>About
+        <select id="aboutTemplate">
+          <option value="">-- Select a template --</option>
+          <option value="fresher1">Fresher – Enthusiastic learner</option>
+          <option value="fresher2">Fresher – Motivated academic</option>
+          <option value="engineer1">Engineer – Problem solver</option>
+          <option value="engineer2">Engineer – Innovative</option>
+          <option value="worker1">Worker – Reliable</option>
+          <option value="worker2">Worker – Adaptable</option>
+          <option value="medical1">Medical – Compassionate</option>
+          <option value="medical2">Medical – Motivated</option>
+        </select>
+        <textarea id="about">Creative frontend developer with passion.</textarea>
+      </label>
+
+      <label>Career Objective
+        <select id="objectiveTemplate">
+          <option value="">-- Select a template --</option>
+          <option value="fresher1">Fresher – Entry-level growth</option>
+          <option value="fresher2">Fresher – Knowledge to practice</option>
+          <option value="engineer1">Engineer – Contribute to projects</option>
+          <option value="engineer2">Engineer – Apply technical expertise</option>
+          <option value="worker1">Worker – Stable role</option>
+          <option value="worker2">Worker – Excellence</option>
+          <option value="medical1">Medical – Patient care</option>
+          <option value="medical2">Medical – Dedication & empathy</option>
+        </select>
+        <textarea id="summary">Motivated candidate ready to learn and contribute.</textarea>
+      </label>
+
+      <!-- Skills -->
+      <h3 class="ctrl">Skills</h3>
+      <label>Skills (comma separated)
+        <input id="skills" type="text" value="HTML, CSS, JavaScript, React, Node.js">
+        <div class="helper">Tip: tick from checklist to add more.</div>
+      </label>
+      <div class="skill-checklist" id="skillChecklist">
+        <strong>General / Soft Skills</strong>
+        <label><input type="checkbox" value="Communication"> Communication</label>
+        <label><input type="checkbox" value="Teamwork"> Teamwork</label>
+        <label><input type="checkbox" value="Problem Solving"> Problem Solving</label>
+        <label><input type="checkbox" value="Time Management"> Time Management</label>
+        <label><input type="checkbox" value="Adaptability"> Adaptability</label>
+        <label><input type="checkbox" value="Leadership"> Leadership</label>
+        <label><input type="checkbox" value="Creativity"> Creativity</label>
+        <label><input type="checkbox" value="Attention to Detail"> Attention to Detail</label>
+
+        <strong>Technical / IT</strong>
+        <label><input type="checkbox" value="Microsoft Office"> Microsoft Office</label>
+        <label><input type="checkbox" value="Google Workspace"> Google Workspace</label>
+        <label><input type="checkbox" value="Data Entry"> Data Entry</label>
+        <label><input type="checkbox" value="Typing (Fast & Accurate)"> Typing (Fast & Accurate)</label>
+        <label><input type="checkbox" value="Internet Research"> Internet Research</label>
+        <label><input type="checkbox" value="Customer Support"> Customer Support</label>
+        <label><input type="checkbox" value="HTML"> HTML</label>
+        <label><input type="checkbox" value="CSS"> CSS</label>
+        <label><input type="checkbox" value="JavaScript"> JavaScript</label>
+        <label><input type="checkbox" value="React"> React</label>
+        <label><input type="checkbox" value="Node.js"> Node.js</label>
+        <label><input type="checkbox" value="Database Management"> Database Management</label>
+
+        <strong>Engineering</strong>
+        <label><input type="checkbox" value="AutoCAD"> AutoCAD</label>
+        <label><input type="checkbox" value="Project Planning"> Project Planning</label>
+        <label><input type="checkbox" value="Troubleshooting"> Troubleshooting</label>
+        <label><input type="checkbox" value="Quality Control"> Quality Control</label>
+        <label><input type="checkbox" value="Technical Writing"> Technical Writing</label>
+        <label><input type="checkbox" value="Machine Operation"> Machine Operation</label>
+
+        <strong>Medical</strong>
+        <label><input type="checkbox" value="Patient Care"> Patient Care</label>
+        <label><input type="checkbox" value="First Aid & CPR"> First Aid & CPR</label>
+        <label><input type="checkbox" value="Record Keeping"> Record Keeping</label>
+        <label><input type="checkbox" value="Medical Terminology"> Medical Terminology</label>
+        <label><input type="checkbox" value="Clinical Procedures"> Clinical Procedures</label>
+        <label><input type="checkbox" value="Empathy & Counseling"> Empathy & Counseling</label>
+      </div>
+
+      <!-- Education (STRUCTURED) -->
+      <h3 class="ctrl">Education</h3>
+      <div class="grid-2">
+        <label>Degree / Course<input id="eduDegree" type="text" placeholder="B.Tech (CSE)"></label>
+        <label>Institution<input id="eduInst" type="text" placeholder="Anna University"></label>
+        <label>Dates<input id="eduDates" type="text" placeholder="2015–2019"></label>
+        <div class="inline">
+          <button id="addEdu" class="btn-ghost small" type="button">Add Education</button>
+          <button id="clearEdu" class="btn-danger small" type="button">Clear All</button>
+        </div>
+      </div>
+      <div class="list" id="eduList" style="display:none">
+        <table>
+          <thead><tr><th>Degree</th><th>Institution</th><th>Dates</th><th class="row-actions">Action</th></tr></thead>
+          <tbody id="eduTbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Experience (STRUCTURED) -->
+      <h3 class="ctrl">Experience</h3>
+      <div class="grid-2">
+        <label>Title / Role<input id="expTitle" type="text" placeholder="Frontend Developer"></label>
+        <label>Company<input id="expCompany" type="text" placeholder="Acme Corp"></label>
+        <label>Dates<input id="expDates" type="text" placeholder="2021–Present"></label>
+        <label>Description<textarea id="expDesc" placeholder="Built SPA in React."></textarea></label>
+        <div class="inline">
+          <button id="addExp" class="btn-ghost small" type="button">Add Experience</button>
+          <button id="clearExp" class="btn-danger small" type="button">Clear All</button>
+        </div>
+      </div>
+      <div class="list" id="expList" style="display:none">
+        <table>
+          <thead><tr><th>Title</th><th>Company</th><th>Dates</th><th>Description</th><th class="row-actions">Action</th></tr></thead>
+          <tbody id="expTbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Personal Profile toggles -->
+      <h3 class="ctrl">Personal Profile — Visible fields</h3>
+      <div id="ppToggles" class="pp-toggles"></div>
+      <div class="inline" style="margin-top:8px">
+        <button id="ppSelectAll" class="btn-ghost small" type="button">Select all</button>
+        <button id="ppClearAll" class="btn-ghost small" type="button">Clear all</button>
+      </div>
+    </div>
+
+    <!-- ACTIONS BAR (below the input panel) -->
+    <div class="actions-bar">
+      <button id="updateBtn" class="btn-primary">Update preview</button>
+      <button id="downloadPdfBtn" class="btn-ghost">Download PDF (A4)</button>
+      <button id="downloadDocBtn" class="btn-ghost">Download Word (.docx)</button>
+      <button id="printBtn" class="btn-ghost">Print (A4)</button>
+      <button id="saveJsonBtn" class="btn-ghost">Save JSON</button>
+      <button id="loadJsonBtn" class="btn-ghost">Load JSON</button>
+      <input id="loadJsonFile" type="file" accept="application/json" style="display:none"/>
+    </div>
+  </div>
+
+  <!-- RIGHT: Preview -->
+  <div class="preview-wrap">
+    <div class="a4" id="a4">
+      <aside class="sidebar">
+        <div class="photo-box"><img id="previewPhoto" src="" style="display:none"></div>
+        <div class="block"><div class="muted-title">ABOUT</div><div id="aboutText"></div></div>
+        <div class="block"><div class="muted-title">CONTACT</div>
+          <div class="contact-line" id="contactPhoneRow"><span id="contactPhone"></span></div>
+          <div class="contact-line" id="contactEmailRow"><span id="contactEmail"></span></div>
+          <div class="contact-line" id="contactAddressRow"><span id="contactAddress"></span></div>
+        </div>
+        <div class="block"><div class="muted-title">PERSONAL PROFILE</div><div id="personalProfile" class="pp-table"></div></div>
+      </aside>
+      <main class="main">
+        <header><div class="name" id="p_name">Your Name</div><div class="title" id="p_title">Job Title</div></header>
+        <section class="section"><h3>CAREER OBJECTIVE <span class="bar"></span></h3><p id="p_summary"></p></section>
+        <section class="section"><h3>ACADEMIC BACKGROUND <span class="bar"></span></h3><div id="p_education"></div></section>
+        <section class="section"><h3>EXPERIENCE <span class="bar"></span></h3><div id="p_experience"></div></section>
+        <section class="section"><h3>SKILLS <span class="bar"></span></h3><div id="p_skills_main" class="skills-main"></div></section>
+        <section class="section"><div class="signature-box"><div id="signatureName" class="signature-name"></div><div>Signature</div><img id="signatureImage" style="max-width:160px; display:none; margin-top:8px;"/></div></section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-docx-js/dist/html-docx.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+
+<script>
+/* ===== Utilities & State ===== */
+const $ = id => document.getElementById(id);
+const state = { edu: [], exp: [] };
+
+const PP_FIELDS = [
+  ['pp_father','Father name'],
+  ['dob','Date of Birth / Age'],
+  ['pp_sex','Sex'],
+  ['pp_blood','Blood Group'],
+  ['pp_religion','Religion'],
+  ['pp_nationality','Nationality'],
+  ['pp_marital','Marital Status'],
+  ['pp_lang','Languages Known'],
+  ['passport','Passport']
+];
+function buildPPToggles(){
+  const wrap = $('ppToggles'); wrap.innerHTML = '';
+  PP_FIELDS.forEach(([k,l])=> wrap.innerHTML += `<label><input type="checkbox" id="vis_${k}" checked> ${l}</label>`);
+}
+function isVisible(key){ const cb = $('vis_'+key); return cb ? cb.checked : true; }
+function calcAge(iso){ const d=new Date(iso); if(isNaN(d))return''; return Math.floor((Date.now()-d.getTime())/(365.25*24*60*60*1000)); }
+function unique(arr){ return [...new Set(arr.filter(Boolean))]; }
+function safe(s){ return (s||'').replace(/–/g,'-'); }
+
+/* ===== Skills ===== */
+function getAllSkills(){
+  const manual = ($('skills').value||'').split(',').map(s=>s.trim());
+  const checked = [...document.querySelectorAll('#skillChecklist input:checked')].map(cb=>cb.value.trim());
+  return unique([...manual, ...checked]);
+}
+
+/* ===== Lists ===== */
+function renderEduList(){
+  const t = $('eduTbody'); t.innerHTML='';
+  state.edu.forEach((e,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${e.degree||''}</td><td>${e.inst||''}</td><td>${e.dates||''}</td>
+                    <td class="row-actions"><button class="small btn-danger" data-i="${i}" data-type="edu-del" type="button">Delete</button></td>`;
+    t.appendChild(tr);
+  });
+  $('eduList').style.display = state.edu.length ? '' : 'none';
+}
+function renderExpList(){
+  const t = $('expTbody'); t.innerHTML='';
+  state.exp.forEach((e,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${e.title||''}</td><td>${e.company||''}</td><td>${e.dates||''}</td><td>${e.desc||''}</td>
+                    <td class="row-actions"><button class="small btn-danger" data-i="${i}" data-type="exp-del" type="button">Delete</button></td>`;
+    t.appendChild(tr);
+  });
+  $('expList').style.display = state.exp.length ? '' : 'none';
+}
+
+/* ===== Preview ===== */
+function updatePreview(){
+  $('p_name').textContent = $('name').value || '';
+  $('p_title').textContent = $('title').value || '';
+  $('signatureName').textContent = $('name').value || '';
+  $('aboutText').textContent = $('about').value || '';
+  $('p_summary').textContent = $('summary').value || '';
+
+  const setRow = (rowId, spanId, val)=>{ $(spanId).textContent = val||''; $(rowId).style.display = val? '' : 'none'; };
+  setRow('contactPhoneRow','contactPhone', $('phone').value);
+  setRow('contactEmailRow','contactEmail', $('email').value);
+  setRow('contactAddressRow','contactAddress', $('pp_curr_address').value);
+
+  let html = '';
+  PP_FIELDS.forEach(([k,l])=>{
+    if(!isVisible(k)) return;
+    if(k==='dob'){
+      const v=$('dob').value;
+      if(v){
+        const age=calcAge(v), d=new Date(v).toLocaleDateString();
+        html += `<div><strong>Date of Birth / Age:</strong> ${d}${age? ' ('+age+' years)':''}</div>`;
+      }
+      return;
+    }
+    const val = $(k)?.value||'';
+    if(val) html += `<div><strong>${l}:</strong> ${val}</div>`;
+  });
+  $('personalProfile').innerHTML = html;
+
+  const eduBox = $('p_education'); eduBox.innerHTML='';
+  state.edu.forEach(e=>{
+    const node=document.createElement('div');
+    node.style.marginBottom='8px';
+    node.innerHTML = `<div style="font-weight:600">${e.degree||e.inst||e.dates||''}</div>
+                      <div style="font-size:11.5px;color:#6b7280">${[e.inst,e.dates].filter(Boolean).join(' • ')}</div>`;
+    eduBox.appendChild(node);
+  });
+
+  const expBox = $('p_experience'); expBox.innerHTML='';
+  state.exp.forEach(e=>{
+    const node=document.createElement('div');
+    node.style.marginBottom='10px';
+    node.innerHTML = `<div style="font-weight:600">${e.title||e.company||e.dates||''}</div>
+                      <div style="font-size:11.5px;color:#6b7280">${[e.company,e.dates].filter(Boolean).join(' • ')}</div>
+                      ${e.desc? `<div style="margin-top:4px">${e.desc}</div>`:''}`;
+    expBox.appendChild(node);
+  });
+
+  const skillsEl = $('p_skills_main'); skillsEl.innerHTML='';
+  getAllSkills().forEach(s=> skillsEl.innerHTML += `<span class="skill-pill">${s}</span>`);
+}
+
+/* ===== Export ===== */
+function downloadPDF(){
+  updatePreview();
+  html2pdf().from($('a4')).set({filename:'resume.pdf'}).save();
+}
+function downloadDocx(){
+  updatePreview();
+  const fileName = ($('name').value || 'resume').replace(/[^\w\-\. ]+/g,'');
+
+  const contactHTML = [
+    $('phone').value ? `<p><strong>Mobile No:</strong> ${safe($('phone').value)}</p>` : '',
+    $('email').value ? `<p><strong>Email:</strong> ${safe($('email').value)}</p>` : '',
+    $('pp_curr_address').value ? `<p><strong>Address:</strong> ${safe($('pp_curr_address').value)}</p>` : ''
+  ].join('');
+
+  const profileHTML = PP_FIELDS.map(([k,l])=>{
+    if(!isVisible(k)) return '';
+    if(k==='dob'){
+      const v=$('dob').value; if(!v) return '';
+      const age=calcAge(v), d=new Date(v).toLocaleDateString();
+      return `<p><strong>Date of Birth / Age:</strong> ${d}${age? ' ('+age+' years)':''}</p>`;
+    }
+    const val=$(k)?.value||''; return val ? `<p><strong>${l}:</strong> ${safe(val)}</p>` : '';
+  }).join('') || '<p>—</p>';
+
+  const header = `<h1 style="margin:0;font-size:24pt">${safe($('name').value)}</h1><div style="margin:2pt 0 10pt 0;color:#666">${safe($('title').value)}</div>`;
+  const about = ($('about').value||'').trim() ? `<p>${safe($('about').value)}</p>` : '';
+  const obj = ($('summary').value||'').trim() ? `<p>${safe($('summary').value)}</p>` : '';
+
+  const edu = state.edu.map(e=>`<p><strong>${safe(e.degree||e.inst||e.dates||'')}</strong>${[e.inst,e.dates].filter(Boolean).length?'<br/>':''}${[safe(e.inst),safe(e.dates)].filter(Boolean).join(' • ')}</p>`).join('');
+  const exp = state.exp.map(e=>`<p><strong>${safe(e.title||e.company||e.dates||'')}</strong>${[e.company,e.dates].filter(Boolean).length?'<br/>':''}${[safe(e.company),safe(e.dates)].filter(Boolean).join(' • ')}${e.desc?'<br/>'+safe(e.desc):''}</p>`).join('');
+  const skillsHTML = getAllSkills().map(s=>`<span style="display:inline-block;border:1px solid #ddd;padding:3pt 6pt;border-radius:12pt;margin:2pt 4pt 0 0;font-size:10pt">${safe(s)}</span>`).join('');
+
+  const photoSrc = $('previewPhoto')?.getAttribute('src') || '';
+  const photoBlock = photoSrc ? `<h2>Photo</h2><div><img src="${photoSrc}" style="max-width:120px;height:auto"/></div>` : '';
+  const sigSrc = $('signatureImage')?.getAttribute('src') || '';
+  const sigBlock = sigSrc ? `<h2>Signature</h2><div><img src="${sigSrc}" style="max-width:160px;height:auto"/></div><div style="margin-top:4pt">${safe($('name').value)}</div>` : '';
+
+  const css = `<style>
+    body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:11pt}
+    h1{font-size:24pt}
+    h2{font-size:12pt;margin:12pt 0 6pt 0;border-bottom:1pt solid #ddd;padding-bottom:3pt}
+    table{width:100%;table-layout:fixed;border-collapse:collapse}
+    td{vertical-align:top}
+    .left{width:38%;padding-right:12pt;border-right:3pt solid #c7d2fe}
+    .right{width:62%;padding-left:12pt}
+    strong{font-weight:bold}
+    img{display:block}
+  </style>`;
+
+  const html = `<!doctype html><html><head><meta charset="utf-8">${css}</head><body>
+    <table><tr>
+      <td class="left">
+        ${photoBlock}
+        <h2>About</h2>${about||'<p>—</p>'}
+        <h2>Contact</h2>${contactHTML||'<p>—</p>'}
+        <h2>Personal Profile</h2>${profileHTML}
+      </td>
+      <td class="right">
+        ${header}
+        ${obj?'<h2>Career Objective</h2>'+obj:''}
+        ${edu?'<h2>Academic Background</h2>'+edu:''}
+        ${exp?'<h2>Experience</h2>'+exp:''}
+        ${skillsHTML?'<h2>Skills</h2><div>'+skillsHTML+'</div>':''}
+        ${sigBlock}
+      </td>
+    </tr></table>
+  </body></html>`;
+
+  const blob = window.htmlDocx.asBlob(html);
+  saveAs(blob, fileName + '.docx');
+}
+
+/* ===== Save / Load JSON ===== */
+function collectJSON(){
+  const toggles = {};
+  PP_FIELDS.forEach(([k])=> toggles[k] = isVisible(k));
+  const checklist = [...document.querySelectorAll('#skillChecklist input')].map(cb=>({value:cb.value, checked:cb.checked}));
+  return {
+    _version: 'v2.3',
+    name: $('name').value, title: $('title').value,
+    dob: $('dob').value, pp_father:$('pp_father').value, pp_sex:$('pp_sex').value,
+    pp_blood:$('pp_blood').value, pp_religion:$('pp_religion').value, pp_nationality:$('pp_nationality').value,
+    pp_marital:$('pp_marital').value, pp_lang:$('pp_lang').value, passport:$('passport').value,
+    phone:$('phone').value, email:$('email').value, pp_curr_address:$('pp_curr_address').value,
+    about:$('about').value, summary:$('summary').value,
+    skillsText:$('skills').value,
+    edu: state.edu, exp: state.exp,
+    toggles, checklist,
+    images: {
+      photoSrc: $('previewPhoto')?.getAttribute('src') || '',
+      signatureSrc: $('signatureImage')?.getAttribute('src') || ''
+    },
+    savedAt: new Date().toISOString()
+  };
+}
+function applyJSON(data){
+  const set = (id,val)=>{ if($(id)!==null) $(id).value = val ?? $(id).value; };
+  set('name', data.name); set('title', data.title);
+  set('dob', data.dob); set('pp_father', data.pp_father); set('pp_sex', data.pp_sex);
+  set('pp_blood', data.pp_blood); set('pp_religion', data.pp_religion);
+  set('pp_nationality', data.pp_nationality); set('pp_marital', data.pp_marital);
+  set('pp_lang', data.pp_lang); set('passport', data.passport);
+  set('phone', data.phone); set('email', data.email); set('pp_curr_address', data.pp_curr_address);
+  set('about', data.about); set('summary', data.summary);
+  set('skills', data.skillsText);
+
+  if(data.images?.photoSrc){ $('previewPhoto').src = data.images.photoSrc; $('previewPhoto').style.display=''; }
+  if(data.images?.signatureSrc){ $('signatureImage').src = data.images.signatureSrc; $('signatureImage').style.display=''; }
+
+  if(Array.isArray(data.checklist)){
+    const map = new Map(data.checklist.map(x=>[x.value, !!x.checked]));
+    document.querySelectorAll('#skillChecklist input').forEach(cb=>{
+      cb.checked = map.get(cb.value) || false;
+    });
+  }
+
+  if(data.toggles){
+    PP_FIELDS.forEach(([k])=>{
+      const cb = $('vis_'+k); if(cb && k in data.toggles){ cb.checked = !!data.toggles[k]; }
+    });
+  }
+
+  state.edu = Array.isArray(data.edu) ? data.edu : [];
+  state.exp = Array.isArray(data.exp) ? data.exp : [];
+  renderEduList(); renderExpList(); updatePreview();
+}
+
+/* ===== Init & Events ===== */
+function bindCore(){
+  // Buttons (IDs unchanged)
+  $('updateBtn').onclick = updatePreview;
+  $('downloadPdfBtn').onclick = downloadPDF;
+  $('downloadDocBtn').onclick = downloadDocx;
+  $('printBtn').onclick = ()=>{ updatePreview(); window.print(); };
+
+  // Save/Load JSON
+  $('saveJsonBtn').onclick = ()=>{
+    const data = collectJSON();
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const fname = (data.name ? data.name.replace(/[^\w\- ]+/g,'') : 'resume') + '_data.json';
+    saveAs(blob, fname);
+  };
+  $('loadJsonBtn').onclick = ()=> $('loadJsonFile').click();
+  $('loadJsonFile').addEventListener('change', e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ev=>{
+      try{ applyJSON(JSON.parse(ev.target.result)); }
+      catch(err){ alert('Invalid JSON file'); }
+    };
+    r.readAsText(f);
+    e.target.value = '';
+  });
+
+  // Images
+  $('photo').onchange = e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=ev=>{ $('previewPhoto').src=ev.target.result; $('previewPhoto').style.display=''; updatePreview(); };
+    r.readAsDataURL(f);
+  };
+  $('signature').onchange = e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=ev=>{ $('signatureImage').src=ev.target.result; $('signatureImage').style.display=''; updatePreview(); };
+    r.readAsDataURL(f);
+  };
+
+  // Live update
+  ['name','title','dob','pp_father','pp_sex','pp_blood','pp_religion','pp_nationality','pp_marital','pp_lang','passport','pp_curr_address','phone','email','about','summary','skills']
+    .forEach(id=>{ const el=$(id); if(el) el.addEventListener('input', updatePreview); });
+  $('skillChecklist').addEventListener('change', updatePreview);
+
+  // Templates
+  $('aboutTemplate').addEventListener('change', e=>{
+    const map={
+      fresher1:"An enthusiastic and quick learner eager to begin a professional career, adaptable to new environments and committed to continuous growth.",
+      fresher2:"Highly motivated fresher with strong academic background and a passion for applying knowledge to real-world challenges.",
+      engineer1:"Detail-oriented engineer passionate about solving problems, with a focus on designing efficient solutions and optimizing performance.",
+      engineer2:"Innovative professional skilled in applying modern tools and methodologies to deliver high-quality technical results.",
+      worker1:"Dedicated and hardworking individual with a strong work ethic, focused on reliability and teamwork.",
+      worker2:"Disciplined worker with the ability to adapt quickly, follow instructions, and maintain productivity under pressure.",
+      medical1:"Compassionate healthcare professional committed to patient care, with excellent communication and attention to detail.",
+      medical2:"Motivated medical graduate focused on learning, empathy, and applying clinical knowledge effectively."
+    };
+    const val=e.target.value; if(val && map[val]){ $('about').value = map[val]; updatePreview(); }
+  });
+  $('objectiveTemplate').addEventListener('change', e=>{
+    const map={
+      fresher1:"To start my career in a reputed organization where I can enhance my skills, contribute to the team’s success, and grow professionally.",
+      fresher2:"Seeking an entry-level role where I can utilize my academic knowledge and build practical experience.",
+      engineer1:"To work as a software/technical engineer where I can leverage my problem-solving skills and contribute to innovative projects.",
+      engineer2:"To obtain a challenging role in engineering where I can apply my technical expertise and contribute to organizational goals.",
+      worker1:"To secure a stable position that offers an opportunity to apply my hard work and dedication while supporting the growth of the company.",
+      worker2:"Looking for a responsible role where I can use my physical and organizational skills to achieve operational excellence.",
+      medical1:"To join a healthcare team where I can provide quality care, learn from experienced professionals, and contribute to patient well-being.",
+      medical2:"Seeking a role in the medical field to serve patients with dedication, empathy, and professionalism."
+    };
+    const val=e.target.value; if(val && map[val]){ $('summary').value = map[val]; updatePreview(); }
+  });
+
+  // Profile toggles
+  buildPPToggles();
+  PP_FIELDS.forEach(([k])=>{
+    const cb = $('vis_'+k);
+    if(cb) cb.addEventListener('change', updatePreview);
+  });
+  $('ppSelectAll').onclick=()=>{PP_FIELDS.forEach(([k])=>$('vis_'+k).checked=true);updatePreview();};
+  $('ppClearAll').onclick=()=>{PP_FIELDS.forEach(([k])=>$('vis_'+k).checked=false);updatePreview();};
+
+  // Edu/Exp add/clear
+  $('addEdu').onclick=()=>{
+    const degree=$('eduDegree').value.trim(), inst=$('eduInst').value.trim(), dates=$('eduDates').value.trim();
+    if(!degree && !inst && !dates) return;
+    state.edu.push({degree,inst,dates});
+    $('eduDegree').value=''; $('eduInst').value=''; $('eduDates').value='';
+    renderEduList(); updatePreview();
+  };
+  $('clearEdu').onclick=()=>{ state.edu=[]; renderEduList(); updatePreview(); };
+  $('eduList').addEventListener('click',e=>{
+    if(e.target.dataset.type==='edu-del'){ const i=+e.target.dataset.i; state.edu.splice(i,1); renderEduList(); updatePreview(); }
+  });
+
+  $('addExp').onclick=()=>{
+    const title=$('expTitle').value.trim(), company=$('expCompany').value.trim(), dates=$('expDates').value.trim(), desc=$('expDesc').value.trim();
+    if(!title && !company && !dates && !desc) return;
+    state.exp.push({title,company,dates,desc});
+    $('expTitle').value=''; $('expCompany').value=''; $('expDates').value=''; $('expDesc').value='';
+    renderExpList(); updatePreview();
+  };
+  $('clearExp').onclick=()=>{ state.exp=[]; renderExpList(); updatePreview(); };
+  $('expList').addEventListener('click',e=>{
+    if(e.target.dataset.type==='exp-del'){ const i=+e.target.dataset.i; state.exp.splice(i,1); renderExpList(); updatePreview(); }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  bindCore();
+  state.edu = [{degree:"B.Tech (CSE)",inst:"Anna University",dates:"2015–2019"}];
+  state.exp = [{title:"Frontend Developer",company:"Acme Corp",dates:"2021–Present",desc:"Built SPA in React."}];
+  renderEduList();
+  renderExpList();
+  updatePreview();
+});
+</script>
+</body>
+</html>

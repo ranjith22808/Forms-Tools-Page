@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Whatsapp Print 1.1</title>
+    <link rel="manifest" id="pwa-manifest">
+    <meta name="theme-color" content="#27ae60">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2874/2874392.png">
+    <script async src="https://docs.opencv.org/4.x/opencv.js" type="text/javascript" onload="onOpenCvReady();"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a1a; color: white; margin: 0; padding: 10px; text-align: center; }
+        .container { max-width: 1000px; margin: auto; background: #2d2d2d; padding: 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .canvas-container { position: relative; display: inline-block; margin: 15px 0; background: #000; border: 2px solid #444; }
+        canvas { max-width: 100%; cursor: crosshair; }
+        .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; padding: 15px; background: #383838; border-radius: 10px; }
+        .slider-box { display: flex; flex-direction: column; background: #444; padding: 10px; border-radius: 8px; text-align: left; }
+        .label-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: bold; font-size: 13px; color: #bbb; }
+        .input-group { display: flex; align-items: center; gap: 8px; }
+        input[type="range"] { flex-grow: 1; cursor: pointer; }
+        .step-btn { background: #555; color: white; border: 1px solid #777; width: 30px; height: 30px; cursor: pointer; border-radius: 4px; font-weight: bold; }
+        .btn-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+        button.action-btn { padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .btn-blue { background: #3498db; color: white; }
+        .btn-orange { background: #e67e22; color: white; }
+        .btn-green { background: #27ae60; color: white; border: 2px solid #fff; }
+        .orientation-tag { display: inline-block; margin-top: 5px; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; background: #c0392b; }
+        #status { color: #f1c40f; margin-bottom: 10px; font-size: 13px; font-weight: bold; }
+        @media print { @page { size: auto; margin: 0mm; } body * { visibility: hidden; } .canvas-container, canvas { visibility: visible !important; position: absolute; left: 0; top: 0; width: 100% !important; height: auto !important; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Easy Whatsapp Print 1.1</h2>
+    <div id="status">System Loading...</div>
+    <input type="file" id="fileInput" hidden accept="image/*">
+    <button class="action-btn btn-blue" onclick="document.getElementById('fileInput').click()">Upload Document</button>
+    <div class="canvas-container" id="canvasBox"><canvas id="canvas"></canvas></div>
+    <div class="controls">
+        <div class="slider-box">
+            <div class="label-row"><span>Rotate</span><span id="rotVal">0°</span></div>
+            <div class="input-group">
+                <button class="step-btn" onclick="stepSlider('rotateSlider', -1)">-</button>
+                <input type="range" id="rotateSlider" min="-180" max="180" value="0">
+                <button class="step-btn" onclick="stepSlider('rotateSlider', 1)">+</button>
+            </div>
+            <span class="orientation-tag" id="orientTag">PORTRAIT</span>
+        </div>
+        <div class="slider-box"><div class="label-row"><span>Zoom</span><span id="zoomVal">100%</span></div><div class="input-group"><button class="step-btn" onclick="stepSlider('zoomSlider', -5)">-</button><input type="range" id="zoomSlider" min="10" max="300" value="100"><button class="step-btn" onclick="stepSlider('zoomSlider', 5)">+</button></div></div>
+        <div class="slider-box"><div class="label-row"><span>Brightness</span><span id="brightVal">0</span></div><div class="input-group"><button class="step-btn" onclick="stepSlider('brightSlider', -5)">-</button><input type="range" id="brightSlider" min="-100" max="100" value="0"><button class="step-btn" onclick="stepSlider('brightSlider', 5)">+</button></div></div>
+        <div class="slider-box"><div class="label-row"><span>Contrast</span><span id="contrastVal">1.0</span></div><div class="input-group"><button class="step-btn" onclick="stepSlider('contrastSlider', -0.1)">-</button><input type="range" id="contrastSlider" min="0.5" max="3.0" step="0.1" value="1.0"><button class="step-btn" onclick="stepSlider('contrastSlider', 0.1)">+</button></div></div>
+        <div class="slider-box"><div class="label-row"><span>Sharpness</span><span id="sharpVal">0</span></div><div class="input-group"><button class="step-btn" onclick="stepSlider('sharpSlider', -0.5)">-</button><input type="range" id="sharpSlider" min="0" max="5" step="0.5" value="0"><button class="step-btn" onclick="stepSlider('sharpSlider', 0.5)">+</button></div></div>
+    </div>
+    <div class="btn-group">
+        <button class="action-btn btn-orange" onclick="processDocument('bw')">B&W Mode</button>
+        <button class="action-btn btn-orange" onclick="processDocument('color')">Color Mode</button>
+        <button class="action-btn" style="background:#9b59b6; color:white;" onclick="saveImage()">Save Image</button>
+        <button class="action-btn btn-green" onclick="handlePrint()">Print Document</button>
+        <button class="action-btn" style="background:#666; color:white;" onclick="resetSelection()">Reset</button>
+    </div>
+</div>
+<script>
+    const manifest = { "name": "Easy Whatsapp Print 1.1", "short_name": "WA Print", "display": "standalone", "start_url": ".", "background_color": "#1a1a1a", "theme_color": "#27ae60", "icons": [{"src": "https://cdn-icons-png.flaticon.com/512/2874/2874392.png", "sizes": "512x512", "type": "image/png"}] };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(manifestBlob));
+    if ('serviceWorker' in navigator) {
+        const swBlob = new Blob([`self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('fetch', e => e.respondWith(fetch(e.request)));`], {type: 'text/javascript'});
+        navigator.worker = navigator.serviceWorker.register(URL.createObjectURL(swBlob));
+    }
+
+    let img = new Image(), canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
+    let points = [], draggingPoint = -1, rotation = 0, zoom = 1, currentMode = 'normal';
+
+    function onOpenCvReady() { document.getElementById('status').innerText = "System Ready!"; }
+
+    document.getElementById('fileInput').onchange = (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            img.onload = () => { canvas.width = 1600; canvas.height = img.height * (1600 / img.width); resetSelection(); };
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    function resetSelection() {
+        points = [{x: 100, y: 100}, {x: canvas.width-100, y: 100}, {x: canvas.width-100, y: canvas.height-100}, {x: 100, y: canvas.height-100}];
+        currentMode = 'normal'; rotation = 0; document.getElementById('rotateSlider').value = 0; draw();
+    }
+
+    function draw() {
+        if (!img.src) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.translate(canvas.width/2, canvas.height/2);
+        ctx.rotate(rotation * Math.PI / 180);
+        ctx.scale(zoom, zoom);
+        ctx.drawImage(img, -canvas.width/2, -canvas.height/2, canvas.width, canvas.height);
+        ctx.restore();
+        
+        if (currentMode === 'normal') {
+            ctx.strokeStyle = "#00ff00"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+            points.forEach(p => ctx.lineTo(p.x, p.y)); ctx.closePath(); ctx.stroke();
+            points.forEach((p, i) => { ctx.fillStyle = i === 0 ? "red" : "#00ff00"; ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill(); });
+        }
+    }
+
+    function stepSlider(id, step) { let s = document.getElementById(id); s.value = parseFloat(s.value) + step; s.dispatchEvent(new Event('input')); }
+
+    document.querySelectorAll('input[type=range]').forEach(s => {
+        s.oninput = () => {
+            const valId = s.id.replace('Slider', 'Val');
+            document.getElementById(valId).innerText = (s.id==='rotateSlider') ? s.value+"°" : (s.id==='zoomSlider') ? s.value+"%" : s.value;
+            rotation = parseInt(document.getElementById('rotateSlider').value);
+            zoom = parseInt(document.getElementById('zoomSlider').value) / 100;
+            
+            const absRot = Math.abs(rotation % 180);
+            document.getElementById('orientTag').innerText = (absRot > 45 && absRot < 135) ? "LANDSCAPE" : "PORTRAIT";
+
+            // LIVE UPDATE: normal mode-ல் சுழற்சி மட்டும், மற்ற mode-ல் முழு செயலாக்கம்.
+            if(currentMode !== 'normal') processDocument(currentMode); 
+            else draw();
+        };
+    });
+
+    function processDocument(mode) {
+        if (!img.src) return;
+        currentMode = mode;
+        
+        // 1. தற்காலிக கேன்வாஸில் சுழற்றப்பட்ட பிம்பத்தை உருவாக்குதல்
+        let tempCanvas = document.createElement('canvas');
+        tempCanvas.width = canvas.width; tempCanvas.height = canvas.height;
+        let tctx = tempCanvas.getContext('2d');
+        tctx.translate(canvas.width/2, canvas.height/2);
+        tctx.rotate(rotation * Math.PI / 180);
+        tctx.scale(zoom, zoom);
+        tctx.drawImage(img, -canvas.width/2, -canvas.height/2, canvas.width, canvas.height);
+
+        let src = cv.imread(tempCanvas);
+        let dst = new cv.Mat();
+        
+        // 2. Perspective Warp (மூலைகளைச் சரிசெய்தல்)
+        let srcCoords = cv.matFromArray(4, 1, cv.CV_32FC2, [points[0].x, points[0].y, points[1].x, points[1].y, points[2].x, points[2].y, points[3].x, points[3].y]);
+        let dstCoords = cv.matFromArray(4, 1, cv.CV_32FC2, [0, 0, canvas.width, 0, canvas.width, canvas.height, 0, canvas.height]);
+        let M = cv.getPerspectiveTransform(srcCoords, dstCoords);
+        cv.warpPerspective(src, dst, M, new cv.Size(canvas.width, canvas.height), cv.INTER_LINEAR, cv.BORDER_CONSTANT, new cv.Scalar());
+
+        // 3. ஸ்லைடர் வேல்யூக்களை அப்ளை செய்தல்
+        let b = parseInt(document.getElementById('brightSlider').value), c = parseFloat(document.getElementById('contrastSlider').value), s = parseFloat(document.getElementById('sharpSlider').value);
+        dst.convertTo(dst, -1, c, b);
+        
+        if (mode === 'bw') { cv.cvtColor(dst, dst, cv.COLOR_RGBA2GRAY, 0); cv.adaptiveThreshold(dst, dst, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, 21, 15); }
+        
+        if (s > 0) {
+            let kernel = cv.matFromArray(3, 3, cv.CV_32F, [0, -s, 0, -s, 1 + 4 * s, -s, 0, -s, 0]);
+            cv.filter2D(dst, dst, cv.CV_8U, kernel, new cv.Point(-1, -1), 0, cv.BORDER_DEFAULT); kernel.delete();
+        }
+        
+        cv.imshow('canvas', dst);
+        src.delete(); dst.delete(); M.delete(); srcCoords.delete(); dstCoords.delete();
+    }
+
+    canvas.onmousedown = (e) => {
+        if (currentMode !== 'normal') return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+        points.forEach((p, i) => { if (Math.hypot(p.x - mx, p.y - my) < 50) draggingPoint = i; });
+    };
+    canvas.onmousemove = (e) => { if (draggingPoint !== -1) { const rect = canvas.getBoundingClientRect(); points[draggingPoint].x = (e.clientX - rect.left) * (canvas.width / rect.width); points[draggingPoint].y = (e.clientY - rect.top) * (canvas.height / rect.height); draw(); } };
+    canvas.onmouseup = () => draggingPoint = -1;
+    canvas.onwheel = (e) => { e.preventDefault(); let s = document.getElementById('zoomSlider'); s.value = parseInt(s.value) + (e.deltaY > 0 ? -5 : 5); s.dispatchEvent(new Event('input')); };
+
+    function handlePrint() {
+        if (currentMode === 'normal') return alert("Select B&W or Color Mode before printing!");
+        const dataUrl = canvas.toDataURL("image/png");
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`<html><head><title>Print</title><style>body{margin:0;display:flex;justify-content:center;}img{width:100%;height:auto;}@page{margin:0;}</style></head><body><img src="${dataUrl}" onload="window.print();window.close();"></body></html>`);
+        printWindow.document.close();
+    }
+    function saveImage() { const link = document.createElement('a'); link.download = 'RK_Scanned.png'; link.href = canvas.toDataURL("image/png"); link.click(); }
+</script>
+</body>
+</html>

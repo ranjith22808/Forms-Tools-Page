@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TNEB Undertaking — Generator</title>
+<style>
+body{font-family:system-ui,Segoe UI,Roboto,Arial;max-width:980px;margin:20px auto;padding:18px;color:#111}
+h1{margin:0 0 8px;font-size:22pt;text-align:center;text-decoration:underline}
+form{background:#fff;padding:14px;border-radius:8px;border:1px solid #eee}
+label{display:block;margin:8px 0;font-size:14px}
+input,textarea,select{width:100%;padding:8px;border-radius:6px;border:1px solid #ddd;font-size:14px;box-sizing:border-box}
+textarea{min-height:80px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.col{flex:1;min-width:200px}
+.controls{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+#preview{margin-top:20px;padding:15px;border:1px solid #ccc;border-radius:8px;background:#fafafa;max-height:560px;overflow:auto}
+.uwrap{line-height:1.75}
+.u{font-family:"Times New Roman",serif;font-size:11.5pt}
+</style>
+</head>
+<body>
+<h1>TNEB Undertaking — Generator</h1>
+
+<form id="form">
+<div class="row">
+  <div class="col"><label>Applicant Name<input type="text" id="applicant" value="PAKKIRI"></label></div>
+  <div class="col"><label>Relation<select id="relType"><option>S/O</option><option>D/O</option><option>W/O</option></select></label></div>
+  <div class="col"><label>Father/Spouse Name<input type="text" id="father" value="SUBRAYALU"></label></div>
+  <div class="col"><label>Age<input type="number" id="age" value="64"></label></div>
+</div>
+<label>Residential Address<textarea id="resAddr">NO 67 TANK STREET, SUBBRAMANIYAPURAM CUDDALORE TK CUDDALORE _</textarea></label>
+<label>Work Description<textarea id="workDesc"></textarea></label>
+<label>Site Address<textarea id="siteAddr"></textarea></label>
+<div class="row">
+  <div class="col"><label>Service Connection No.<input type="text" id="scno"></label></div>
+  <div class="col"><label>Date<input type="date" id="docDate"></label></div>
+  <div class="col"><label>Place<input type="text" id="place" value="Cuddalore"></label></div>
+</div>
+<div class="row">
+  <div class="col"><label>Witness 1<input type="text" id="w1"></label></div>
+  <div class="col"><label>Witness 2<input type="text" id="w2"></label></div>
+</div>
+
+<div class="controls">
+  <button type="button" id="previewBtn">Preview</button>
+  <button type="button" id="openPreviewWin">New Window</button>
+  <button type="submit" id="generate">Generate .doc</button>
+  <button type="button" id="clearBtn">Clear</button>
+  <div id="status"></div>
+</div>
+
+<div id="preview"><em>Preview will appear here…</em></div>
+</form>
+
+<script>
+(function(){
+  function esc(s){
+    if(!s) return "";
+    return String(s)
+      .replace(/&/g,"&amp;")
+      .replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;")
+      .replace(/\"/g,"&quot;")
+      .replace(/'/g,"&#39;");
+  }
+  function formatDate(iso){
+    if(!iso) return "";
+    const [y,m,d]=iso.split("-");
+    return d+"/"+m+"/"+y;
+  }
+  function dateForFile(iso){
+    if(!iso) return "";
+    const [y,m,d]=iso.split("-");
+    return d+m+y; // DDMMYYYY
+  }
+  function underlineBold(v){return `<u><b>${v}</b></u>`;}
+  function bold(v){return `<b>${v}</b>`;}
+
+  function gather(){
+    return {
+      applicant:esc(document.getElementById('applicant').value),
+      relType:esc(document.getElementById('relType').value),
+      father:esc(document.getElementById('father').value),
+      age:esc(document.getElementById('age').value),
+      resAddr:esc(document.getElementById('resAddr').value),
+      workDesc:esc(document.getElementById('workDesc').value),
+      siteAddr:esc(document.getElementById('siteAddr').value),
+      scno:esc(document.getElementById('scno').value),
+      date:formatDate(document.getElementById('docDate').value),
+      fileDate:dateForFile(document.getElementById('docDate').value),
+      place:esc(document.getElementById('place').value),
+      w1:esc(document.getElementById('w1').value),
+      w2:esc(document.getElementById('w2').value)
+    };
+  }
+  function buildBody(d){
+    return `<div class="u uwrap">
+<div style="text-align:right">${bold(d.place)}${d.place&&d.date?' — ':''}${bold(d.date)}</div>
+<div style="text-align:center;font-weight:bold">Undertaking Format</div>
+
+<p>I / We, ${underlineBold(d.applicant)}, ${d.relType} Thiru.${underlineBold(d.father)}, aged ${underlineBold(d.age)} years residing at ${underlineBold(d.resAddr)} seek for shifting of MEETER / laying of dedicated line (or) alternate supply line / laying of 4th wire ${underlineBold(d.workDesc)} (Description of the work to be carried out) under Deposit Contribution Works (DCW) with the TANGEDCO at ${underlineBold(d.siteAddr)} (address of the site where DCW works are to be carried out).</p>
+
+<p>In this connection, I wish to undertake the following:</p>
+
+<p>1. I undertake to pay the cost of estimate amount in advance in full for the proposed DCW works before execution of works;</p>
+<p>2. I also undertake to pay the cost of materials damaged/broken during the normal course of dismantling / transport, etc or the materials become unserviceable during the execution of works;</p>
+<p>3. I undertake to deposit further amounts during the course of execution of the work, if the earlier deposit is found to be inadequate due to escalation in cost / change in scope of the work depending on the site conditions and other unforeseen reasons, if any.</p>
+<p>4. I also undertake to pay any other additional amounts arise due to audit remarks in future.</p>
+<p>5. I undertake that if there is any hindrance / objection from other consumers while executing the works by the TANGEDCO, the same shall be set right at my personal capacity so as to carry out the works by the TANGEDCO and the TANGEDCO is not liable for the delay in execution of the works.</p>
+<p>6. I undertake that in the event of the TANGEDCO could not execute the works due to unforeseen circumstances such as objections raised by the third party, court cases, etc., I agree to forfeit the amount paid by me/us without insisting for the execution of the works;</p>
+<p>7. I undertake that I shall not claim any right over the ownership of the materials used, as further maintenance of the lines rests with the TANGEDCO;</p>
+<p>8. I undertake that the TANGEDCO reserves the right to tap lines for others and I shall not claim any refund at a later date;</p>
+<p>9. In case if any of the amount is not paid by me to the TANGEDCO, the same shall be added to the service connection No. ${bold(d.scno)} exist in my name.</p>
+
+<p>Signature of the applicant (s)</p>
+<p>Witness:<br>1) ${bold(d.w1)}<br>2) ${bold(d.w2)}</p>
+</div>`;
+  }
+  function buildDoc(d){
+    return `<!doctype html><html><head><meta charset="utf-8">
+<style>body{font-family:Times New Roman,serif;font-size:11pt;line-height:1.75}</style>
+</head><body>${buildBody(d)}</body></html>`;
+  }
+
+  document.getElementById('previewBtn').onclick=function(){
+    document.getElementById('preview').innerHTML=buildBody(gather());
+    document.getElementById('status').textContent='Preview updated.';
+  };
+  document.getElementById('openPreviewWin').onclick=function(){
+    const w=window.open("about:blank","_blank");
+    w.document.write(buildDoc(gather()));
+    w.document.close();
+  };
+  document.getElementById('generate').onclick=function(e){
+    e.preventDefault();
+    const d=gather();
+    const html=buildDoc(d);
+    const blob=new Blob(['\ufeff'+html],{type:'application/msword'});
+    const a=document.createElement('a');
+    const safeName=(d.applicant||'Applicant').replace(/[^A-Za-z0-9]/g,'_');
+    a.href=URL.createObjectURL(blob);
+    a.download=`${safeName}_TNEB_Undertaking_${d.fileDate||''}.doc`;
+    a.click();
+  };
+  document.getElementById('clearBtn').onclick=function(){
+    document.getElementById('form').reset();
+    // reset date to today again
+    autoFillToday();
+    document.getElementById('preview').innerHTML="<em>Preview will appear here…</em>";
+    document.getElementById('status').textContent='Cleared.';
+  };
+
+  // Auto-fill today’s date
+  function autoFillToday(){
+    const today=new Date();
+    const yyyy=today.getFullYear();
+    const mm=String(today.getMonth()+1).padStart(2,'0');
+    const dd=String(today.getDate()).padStart(2,'0');
+    document.getElementById('docDate').value=`${yyyy}-${mm}-${dd}`;
+  }
+  autoFillToday();
+})();
+</script>
+</body>
+</html>

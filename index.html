@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matisha Infotec | Professional Portal</title>
+    <style>
+        :root {
+            /* Professional Soft Palette */
+            --bg-body: #f0f4f8;        /* Softest blue-grey background */
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-dim: #64748b;
+            --accent-blue: #2563eb;
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            
+            /* Modern Status Colors */
+            --status-green: #10b981;
+            --status-orange: #f59e0b;
+            --status-purple: #8b5cf6;
+            --status-red: #ef4444;
+            --status-word: #3b82f6;
+            --status-cyan: #06b6d4;
+            --section-line: #dee5ed;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0; padding: 30px 20px;
+            line-height: 1.6;
+        }
+
+        /* Modern Glass Search Bar */
+        .search-container {
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .search-bar {
+            width: 100%;
+            max-width: 700px;
+            padding: 18px 30px;
+            border-radius: 16px;
+            border: 1px solid #ffffff;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-main);
+            font-size: 1.1rem;
+            outline: none;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 15px 30px -10px rgba(37, 99, 235, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Refined Section Headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 60px auto 25px;
+        }
+
+        .section-header h2 {
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            white-space: nowrap;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .section-header::after {
+            content: "";
+            height: 2px;
+            background: var(--section-line);
+            width: 100%;
+            border-radius: 2px;
+        }
+
+        /* Responsive Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Attractive Service Cards */
+        .service-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+            border-color: var(--accent-blue);
+        }
+
+        /* Icon Box with Gradient */
+        .icon-box {
+            width: 56px; height: 56px;
+            background: var(--accent-gradient);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            font-weight: 800;
+            color: #ffffff;
+            font-size: 1.4rem;
+            box-shadow: 0 8px 15px -3px rgba(37, 99, 235, 0.3);
+        }
+
+        .info { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+        .title { font-weight: 700; font-size: 1.05rem; color: var(--text-main); }
+        .description { font-size: 0.85rem; color: var(--text-dim); }
+        
+        /* Modern Pill Tags */
+        .tag {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: #f1f5f9;
+            width: fit-content;
+            margin-top: 8px;
+            text-transform: uppercase;
+        }
+        
+        /* Specific Tag Colors */
+        .tag-external { color: var(--status-green); background: #ecfdf5; }
+        .tag-project { color: var(--status-purple); background: #f5f3ff; }
+        .tag-pdf { color: var(--status-red); background: #fef2f2; }
+        .tag-word { color: var(--status-word); background: #eff6ff; }
+        .tag-image { color: var(--status-cyan); background: #ecfeff; }
+
+        @media (max-width: 640px) { 
+            .services-grid { grid-template-columns: 1fr; }
+            body { padding: 20px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="search-container">
+        <input type="text" id="mainSearch" class="search-bar" placeholder="Type to search tools, projects or forms...">
+    </div>
+
+    <div id="tools-section">
+        <div class="section-header"><h2>🌐 Digital Toolkit</h2></div>
+        <div class="services-grid">
+            
+    <a href="https://tradingview.com" target="_blank" class="service-card">
+        <div class="icon-box">T</div>
+        <div class="info">
+            <div class="title">Trading View</div>
+            <div class="description">Technical Charts</div>
+            <div class="tag tag-external">Web</div>
+        </div>
+    </a>
+    <a href="https://screener.in" target="_blank" class="service-card">
+        <div class="icon-box">S</div>
+        <div class="info">
+            <div class="title">Screener.in</div>
+            <div class="description">Stock Analysis</div>
+            <div class="tag tag-external">Web</div>
+        </div>
+    </a>
+    <a href="https://rupicallculator.netlify.app/" target="_blank" class="service-card">
+        <div class="icon-box">D</div>
+        <div class="info">
+            <div class="title">Denomination Calculator</div>
+            <div class="description">INR Denomination calculator</div>
+            <div class="tag tag-external">Web</div>
+        </div>
+    </a>
+    <a href="https://www.cutout.pro/photo-enhancer-sharpener-upscaler" target="_blank" class="service-card">
+        <div class="icon-box">C</div>
+        <div class="info">
+            <div class="title">Cutout Pro</div>
+            <div class="description">AI Image Enhancer & Upscaler</div>
+            <div class="tag tag-external">Web</div>
+        </div>
+    </a>
+    <a href="https://picsart.com/ai-image-enhancer/" target="_blank" class="service-card">
+        <div class="icon-box">P</div>
+        <div class="info">
+            <div class="title">Picsart</div>
+            <div class="description">AI Image Enhancer</div>
+            <div class="tag tag-external">Web</div>
+        </div>
+    </a>
+    <a href="https://www.remove.bg/" target="_blank" class="service-card">
+        <div class="icon-box">R</div>
+        <div class="info">
+            <div class="title">Remove BG</div>
+            <div class="description">Remove Image Background</div>
+            <div class="tag tag-external">Web</div>
+        </div>
+    </a>
+    <a href="https://www.watermarkremover.io/" target="_blank" class="service-card">
+        <div class="icon-box">W</div>
+        <div class="info">
+            <div class="title">Watermark Remover</div>
+            <div class="description">Online AI Remover</div>
+            <div class="tag tag-external">Web</div>
+        </div>
+    </a>
+    <a href="https://landareaconvert.netlify.app/" target="_blank" class="service-card">
+        <div class="icon-box">A</div>
+        <div class="info">
+            <div class="title">Area Calculator</div>
+            <div class="description">Land Area Calculation Tool</div>
+            <div class="tag tag-external">Web</div>
+        </div>
+    </a>
+    <a href="https://www.iloveimg.com/resize-image" target="_blank" class="service-card">
+        <div class="icon-box">I</div>
+        <div class="info">
+            <div class="title">Image Compressor</div>
+            <div class="description">Resize & Compress Images</div>
+            <div class="tag tag-external">Web</div>
+        </div>
+    </a>
+    <a href="https://imageresizer.com/" target="_blank" class="service-card">
+        <div class="icon-box">I</div>
+        <div class="info">
+            <div class="title">Image Resizer</div>
+            <div class="description">Resize Image Online</div>
+            <div class="tag tag-external">Web</div>
+        </div>
+    </a>
+    <a href="https://www.ilovepdf.com/compress_pdf" target="_blank" class="service-card">
+        <div class="icon-box">P</div>
+        <div class="info">
+            <div class="title">PDF Compressor</div>
+            <div class="description">Compress PDF Files</div>
+            <div class="tag tag-external">Web</div>
+        </div>
+    </a>
+    <a href="https://easywhatappprinter.netlify.app/" target="_blank" class="service-card">
+        <div class="icon-box">E</div>
+        <div class="info">
+            <div class="title">Easy Whatsapp Print</div>
+            <div class="description">Web Shortcut</div>
+            <div class="tag tag-external">Link</div>
+        </div>
+    </a>
+    <a href="https://waquick.netlify.app/" target="_blank" class="service-card">
+        <div class="icon-box">Q</div>
+        <div class="info">
+            <div class="title">Quick Whatsapp Sender</div>
+            <div class="description">Web Shortcut</div>
+            <div class="tag tag-external">Link</div>
+        </div>
+    </a>
+        </div>
+    </div>
+
+    <div id="forms-section">
+        <div class="section-header"><h2>📁 Official Forms</h2></div>
+        <div class="services-grid">
+            
+    <a href="documents/Aadhaar_form.pdf" target="_blank" class="service-card">
+        <div class="icon-box">A</div>
+        <div class="info">
+            <div class="title">Aadhaar Form</div>
+            <div class="description">Added: May 29</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/Aadhar_Adress_Change_Form.pdf" target="_blank" class="service-card">
+        <div class="icon-box">A</div>
+        <div class="info">
+            <div class="title">Aadhar Adress Change Form</div>
+            <div class="description">Added: Jan 22</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/Bonafide certificate.pdf" target="_blank" class="service-card">
+        <div class="icon-box">B</div>
+        <div class="info">
+            <div class="title">Bonafide Certificate</div>
+            <div class="description">Added: Sep 09</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/CM_Insurence_Form.pdf" target="_blank" class="service-card">
+        <div class="icon-box">C</div>
+        <div class="info">
+            <div class="title">Cm Insurence Form</div>
+            <div class="description">Added: Jul 15</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/CONDUCT_CERTIFICATE_RADIAN.pdf" target="_blank" class="service-card">
+        <div class="icon-box">C</div>
+        <div class="info">
+            <div class="title">Conduct Certificate Radian</div>
+            <div class="description">Added: Mar 11</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/Estamp_Form.pdf" target="_blank" class="service-card">
+        <div class="icon-box">E</div>
+        <div class="info">
+            <div class="title">Estamp Form</div>
+            <div class="description">Added: May 05</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/first graduate no II1.doc" target="_blank" class="service-card">
+        <div class="icon-box">F</div>
+        <div class="info">
+            <div class="title">First Graduate No Ii1</div>
+            <div class="description">Added: May 10</div>
+            <div class="tag tag-external">File</div>
+        </div>
+    </a>
+    <a href="documents/Form15g_Fill.pdf" target="_blank" class="service-card">
+        <div class="icon-box">F</div>
+        <div class="info">
+            <div class="title">Form15G Fill</div>
+            <div class="description">Added: Jul 23</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/MEDICAL_FITNESS_ALL.pdf" target="_blank" class="service-card">
+        <div class="icon-box">M</div>
+        <div class="info">
+            <div class="title">Medical Fitness All</div>
+            <div class="description">Added: Dec 03</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/Medical_Fitness_Certificate.pdf" target="_blank" class="service-card">
+        <div class="icon-box">M</div>
+        <div class="info">
+            <div class="title">Medical Fitness Certificate</div>
+            <div class="description">Added: Jan 06</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/Medical_Fitness_Form_for_Students.pdf" target="_blank" class="service-card">
+        <div class="icon-box">M</div>
+        <div class="info">
+            <div class="title">Medical Fitness Form For Students</div>
+            <div class="description">Added: Aug 26</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/MedicalLeave_Formats.pdf" target="_blank" class="service-card">
+        <div class="icon-box">M</div>
+        <div class="info">
+            <div class="title">Medicalleave Formats</div>
+            <div class="description">Added: Apr 25</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/Nalavariyan_Employment_Certificate.pdf" target="_blank" class="service-card">
+        <div class="icon-box">N</div>
+        <div class="info">
+            <div class="title">Nalavariyan Employment Certificate</div>
+            <div class="description">Added: Jun 28</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/PAN_CSF_Form_Correction.pdf" target="_blank" class="service-card">
+        <div class="icon-box">P</div>
+        <div class="info">
+            <div class="title">Pan Csf Form Correction</div>
+            <div class="description">Added: Dec 12</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/PAN_MINOR_Form49A.pdf" target="_blank" class="service-card">
+        <div class="icon-box">P</div>
+        <div class="info">
+            <div class="title">Pan Minor Form49A</div>
+            <div class="description">Added: Oct 03</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/PANFORM_49A.pdf" target="_blank" class="service-card">
+        <div class="icon-box">P</div>
+        <div class="info">
+            <div class="title">Panform 49A</div>
+            <div class="description">Added: Sep 25</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/PASSPORT_Annexure_J.pdf" target="_blank" class="service-card">
+        <div class="icon-box">P</div>
+        <div class="info">
+            <div class="title">Passport Annexure J</div>
+            <div class="description">Added: Jun 27</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/RESUME_Simple.pdf" target="_blank" class="service-card">
+        <div class="icon-box">R</div>
+        <div class="info">
+            <div class="title">Resume Simple</div>
+            <div class="description">Added: Dec 05</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/RESUME_WITH_EDUCATION.pdf" target="_blank" class="service-card">
+        <div class="icon-box">R</div>
+        <div class="info">
+            <div class="title">Resume With Education</div>
+            <div class="description">Added: Jun 06</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/Selfdeclaration_FOR_FIRST_GRADU0.1.pdf" target="_blank" class="service-card">
+        <div class="icon-box">S</div>
+        <div class="info">
+            <div class="title">Selfdeclaration For First Gradu0.1</div>
+            <div class="description">Added: Jul 31</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/Vao_Adangal_Land.pdf" target="_blank" class="service-card">
+        <div class="icon-box">V</div>
+        <div class="info">
+            <div class="title">Vao Adangal Land</div>
+            <div class="description">Added: Sep 25</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/Vao_Adangal_Natham_Form.pdf" target="_blank" class="service-card">
+        <div class="icon-box">V</div>
+        <div class="info">
+            <div class="title">Vao Adangal Natham Form</div>
+            <div class="description">Added: Sep 25</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+    <a href="documents/VAO_EB_FORM.pdf" target="_blank" class="service-card">
+        <div class="icon-box">V</div>
+        <div class="info">
+            <div class="title">Vao Eb Form</div>
+            <div class="description">Added: Nov 11</div>
+            <div class="tag tag-pdf">Form</div>
+        </div>
+    </a>
+        </div>
+    </div>
+
+    <div id="projects-section">
+        <div class="section-header"><h2>🚀 Web Projects</h2></div>
+        <div class="services-grid">
+            
+    <a href="projects/Easy_Whatsapp_Print 1.2.html" target="_blank" class="service-card">
+        <div class="icon-box">E</div>
+        <div class="info">
+            <div class="title">Easy Whatsapp Print 1</div>
+            <div class="description">Web Tool</div>
+            <div class="tag tag-project">Project</div>
+        </div>
+    </a>
+    <a href="projects/Resume_Builder.html" target="_blank" class="service-card">
+        <div class="icon-box">R</div>
+        <div class="info">
+            <div class="title">Resume Builder</div>
+            <div class="description">Web Tool</div>
+            <div class="tag tag-project">Project</div>
+        </div>
+    </a>
+    <a href="projects/TNEB-shifting-agreement.html" target="_blank" class="service-card">
+        <div class="icon-box">T</div>
+        <div class="info">
+            <div class="title">Tneb-Shifting-Agreement</div>
+            <div class="description">Web Tool</div>
+            <div class="tag tag-project">Project</div>
+        </div>
+    </a>
+    <a href="projects/Promissory_Note.html" target="_blank" class="service-card">
+        <div class="icon-box">P</div>
+        <div class="info">
+            <div class="title">Promissory Note</div>
+            <div class="description">Web Tool</div>
+            <div class="tag tag-project">Project</div>
+        </div>
+    </a>
+    <a href="projects/Rental_agreement_Generator.html" target="_blank" class="service-card">
+        <div class="icon-box">R</div>
+        <div class="info">
+            <div class="title">Rental Agreement Generator</div>
+            <div class="description">Web Tool</div>
+            <div class="tag tag-project">Project</div>
+        </div>
+    </a>
+    <a href="projects/SHG_Pan_declaration.html" target="_blank" class="service-card">
+        <div class="icon-box">S</div>
+        <div class="info">
+            <div class="title">Shg Pan Declaration</div>
+            <div class="description">Web Tool</div>
+            <div class="tag tag-project">Project</div>
+        </div>
+    </a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('mainSearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            document.querySelectorAll('.service-card').forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? "flex" : "none";
+            });
+            
+            // Hide section if empty
+            document.querySelectorAll('.services-grid').forEach(grid => {
+                const hasVisible = Array.from(grid.children).some(c => c.style.display !== 'none');
+                grid.parentElement.style.display = hasVisible ? 'block' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

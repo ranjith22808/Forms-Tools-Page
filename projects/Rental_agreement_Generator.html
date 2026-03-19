@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="ta">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>வாடகை ஒப்பந்த பத்திரம் — Generator (v4.8 • Drag & Drop)</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;max-width:980px;margin:20px auto;padding:18px;color:#111}
+    h1{margin:0 0 8px;font-size:24pt;text-align:center;text-decoration:underline}
+    form{background:#fff;padding:14px;border-radius:8px;border:1px solid #eee}
+    label{display:block;margin:8px 0;font-size:14px}
+    input[type=text], input[type=date], input[type=number], textarea, select{
+      width:100%;padding:8px;border-radius:6px;border:1px solid #ddd;box-sizing:border-box;font-size:14px
+    }
+    textarea{min-height:80px}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .col{flex:1;min-width:200px}
+    .name-row{display:flex;gap:8px}
+    .name-row .col{flex:0 0 auto}
+    .name-row .col.full{flex:1}
+    .amountWords{font-size:13px;color:#111;margin-top:6px;background:#f6f8fa;padding:8px;border-radius:6px;border:1px solid #e6e9ee}
+    #preview{margin-top:20px;padding:15px;border:1px solid #ccc;border-radius:8px;background:#fafafa;max-height:520px;overflow:auto}
+    .controls{display:flex;gap:8px;align-items:center;margin-top:10px}
+    .small{font-size:12px;color:#666}
+
+    /* Terms UI (drag list) */
+    .terms-wrap{margin-top:10px;border:1px solid #eee;border-radius:8px;background:#fcfcff;padding:10px}
+    .terms-head{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+    .terms-head h3{margin:0;font-size:16px;flex:1}
+    .term-item{
+      display:grid;grid-template-columns:28px 1fr 24px;gap:6px 10px;
+      align-items:center;background:#fff;border:1px dashed #dfe3f0;border-radius:8px;
+      padding:8px;margin:6px 0
+    }
+    .term-item.dragging{opacity:.6;border-color:#0b5fff;background:#f0f6ff}
+    .term-label{line-height:1.35}
+    .drag-handle{
+      cursor:grab;user-select:none;text-align:center;font-size:18px;color:#888
+    }
+    .drag-handle:active{cursor:grabbing}
+    .terms-actions{display:flex;gap:8px;margin:6px 0 0}
+    .terms-actions button{padding:6px 10px;border-radius:6px;border:1px solid #ddd;background:#f7f7f7;cursor:pointer}
+    .terms-actions button.primary{background:#0b5fff;color:#fff;border-color:#0b5fff}
+  </style>
+</head>
+<body>
+  <h1 id="mainTitle">வீட்டு வாடகை ஒப்பந்த பத்திரம் — v4.8</h1>
+
+  <form id="form">
+    <label>ஒப்பந்த வகை
+      <select id="agreementType">
+        <option value="house" selected>வீடு</option>
+        <option value="shop">கடை</option>
+      </select>
+    </label>
+
+    <label>ஒப்பந்தம் தேதி
+      <input type="date" id="agreementDate" value="2025-10-01">
+    </label>
+
+    <!-- Owner -->
+    <label>1-வது நபர் — (வீட்டின்/கடை) உரிமையாளர்</label>
+    <div class="name-row">
+      <div class="col"><input type="text" id="ownerFirst" value="ராமதாஸ்" placeholder="பெயர்"></div>
+      <div class="col" style="width:120px">
+        <select id="ownerRelation">
+          <option value="மகன்">மகன்</option>
+          <option value="மகள்">மகள்</option>
+          <option value="கணவன்">கணவன்</option>
+          <option value="மனைவி">மனைவி</option>
+        </select>
+      </div>
+      <div class="col full"><input type="text" id="ownerLast" value="செந்தில்குமார்" placeholder="பின்பெயர்"></div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <label>மாவட்டம்
+          <select id="ownerDistrict">
+            <option value="சென்னை">சென்னை</option>
+            <option value="கடலூர்" selected>கடலூர்</option>
+            <option value="செங்கல்பட்டு">செங்கல்பட்டு</option>
+            <option value="காஞ்சிபுரம்">காஞ்சிபுரம்</option>
+          </select>
+        </label>
+      </div>
+      <div class="col"><label>வட்டம் <input type="text" id="ownerTaluk" value="குறிஞ்சிப்பாடி"></label></div>
+      <div class="col"><label>கிராமம் / ஊர் <input type="text" id="ownerVillage" value="குள்ளஞ்சாவடி"></label></div>
+    </div>
+
+    <!-- Tenant -->
+    <label>2-வது நபர் — வாடகையாளர்</label>
+    <div class="name-row">
+      <div class="col"><input type="text" id="tenantFirst" value="ரஞ்சித்குமார்" placeholder="பெயர்"></div>
+      <div class="col" style="width:120px">
+        <select id="tenantRelation">
+          <option value="மகன்">மகன்</option>
+          <option value="மகள்">மகள்</option>
+          <option value="கணவன்">கணவன்</option>
+          <option value="மனைவி" selected>மனைவி</option>
+        </select>
+      </div>
+      <div class="col full"><input type="text" id="tenantLast" value="கலைவாணி" placeholder="பின்பெயர்"></div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <label>மாவட்டம்
+          <select id="tenantDistrict">
+            <option value="சென்னை">சென்னை</option>
+            <option value="கடலூர்" selected>கடலூர்</option>
+            <option value="செங்கல்பட்டு">செங்கல்பட்டு</option>
+            <option value="காஞ்சிபுரம்">காஞ்சிபுரம்</option>
+          </select>
+        </label>
+      </div>
+      <div class="col"><label>வட்டம் <input type="text" id="tenantTaluk" value="அம்பலவாணன்பேட்டை"></label></div>
+      <div class="col"><label>கிராமம் / ஊர் <input type="text" id="tenantVillage" value="குள்ளஞ்சாவடி"></label></div>
+    </div>
+
+    <!-- Shop Name -->
+    <label id="shopNameWrap" style="display:none">கடை பெயர்
+      <input type="text" id="shopName" placeholder="உதா: R K மெடிக்கல்">
+    </label>
+
+    <div class="row" style="margin-top:8px">
+      <div class="col">
+        <label>மாத வாடகை (₹)
+          <input type="number" id="monthlyRent" value="5000">
+        </label>
+        <div id="monthlyRentWords" class="amountWords"></div>
+      </div>
+      <div class="col">
+        <label>அட்வான்ஸ் (₹)
+          <input type="number" id="advance" value="25000">
+        </label>
+        <div id="advanceWords" class="amountWords"></div>
+      </div>
+    </div>
+
+    <label>சொத்து / வீட்டு விபரம்</label>
+    <textarea id="propertyDetails">கதவு எண்: 12, பெரியார் வீதி, குள்ளஞ்சாவடி, 1200 சதுர அடி.</textarea>
+
+    <!-- Terms: Drag & Drop list -->
+    <div class="terms-wrap">
+      <div class="terms-head">
+        <h3>ஒப்பந்த நிபந்தனைகள் — (Drag ☰ கொண்டு வரிசை மாற்றலாம்)</h3>
+        <div class="terms-actions">
+          <button type="button" id="selectAll" class="primary">அனைத்தையும் தேர்வு</button>
+          <button type="button" id="clearAll">அனைத்தையும் நீக்கு</button>
+          <button type="button" id="resetOrder">வரிசை Reset</button>
+        </div>
+      </div>
+      <div id="termsList"></div>
+    </div>
+
+    <!-- Witness inputs -->
+    <div class="row" style="margin-top:12px">
+      <div class="col">
+        <label>சாட்சி 1 — பெயர்
+          <input type="text" id="w1" value="சாட்சி 1">
+        </label>
+      </div>
+      <div class="col">
+        <label>சாட்சி 2 — பெயர்
+          <input type="text" id="w2" value="சாட்சி 2">
+        </label>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="previewBtn">Preview</button>
+      <button type="button" id="openPreviewWin">New Window</button>
+      <button type="submit" id="generate">Generate .doc</button>
+      <button type="button" id="clearBtn">Clear</button>
+      <div id="status" class="small"></div>
+    </div>
+
+    <div id="preview"><em>Preview இங்கே தோன்றும்…</em></div>
+  </form>
+
+<script>
+(function(){
+  // ===== Tamil helpers =====
+  const tamilMonths=['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'];
+  const ones=['','ஒன்று','இரண்டு','மூன்று','நான்கு','ஐந்து','ஆறு','ஏழு','எட்டு','ஒன்பது','பத்து','பதினொன்று','பன்னிரண்டு','பதின்மூன்று','பதினான்கு','பதினைந்து','பதினாறு','பதினேழு','பதினெட்டு','பத்தொன்பது'];
+  const tens=['','','இருபது','முப்பது','நாற்பது','ஐம்பது','அறுபது','எழுபது','எண்பது','தொண்ணூறு'];
+  function twoDigitTamil(n){n=+n;if(n<20)return ones[n]||'';const t=Math.floor(n/10),o=n%10;return tens[t]+(o?' '+ones[o]:'');}
+  function threeDigitTamil(n){const h=Math.floor(n/100),r=n%100;let p=[];if(h)p.push(ones[h]+' நூறு');if(r)p.push(twoDigitTamil(r));return p.join(' ');}
+  function numberToTamil(num){
+    num=+num;if(isNaN(num))return'';if(num===0)return'பூஜ்ஜியம் மட்டும்';
+    num=Math.floor(Math.abs(num));
+    let c=Math.floor(num/1e7);num%=1e7;let l=Math.floor(num/1e5);num%=1e5;let th=Math.floor(num/1e3);num%=1e3;let h=num;
+    let parts=[]; if(c)parts.push(threeDigitTamil(c)+' கோடி'); if(l)parts.push(threeDigitTamil(l)+' லட்சம்'); if(th)parts.push(threeDigitTamil(th)+' ஆயிரம்'); if(h)parts.push(threeDigitTamil(h));
+    return parts.join(' ')+' மட்டும்';
+  }
+  function formatDateTamil(iso){ if(!iso)return''; const [y,m,d]=iso.split('-')||[]; if(!d)return''; return `${d} ${tamilMonths[Number(m)-1]} ${y}`; }
+  function esc(s){ if(s===null||s===undefined) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+  // ===== UI: Title & shop field =====
+  const agtEl = document.getElementById('agreementType');
+  const shopWrap = document.getElementById('shopNameWrap');
+  function syncTypeUI(){
+    const isHouse = agtEl.value==='house';
+    document.getElementById('mainTitle').textContent = isHouse? 'வீட்டு வாடகை ஒப்பந்த பத்திரம் — v4.8' : 'கடை வாடகை ஒப்பந்த பத்திரம் — v4.8';
+    shopWrap.style.display = isHouse? 'none' : 'block';
+  }
+  agtEl.addEventListener('change', syncTypeUI); syncTypeUI();
+
+  // ===== Amount words live =====
+  function updateWords(){
+    document.getElementById('monthlyRentWords').textContent = numberToTamil(document.getElementById('monthlyRent').value);
+    document.getElementById('advanceWords').textContent     = numberToTamil(document.getElementById('advance').value);
+  }
+  updateWords();
+  document.getElementById('monthlyRent').addEventListener('input', updateWords);
+  document.getElementById('advance').addEventListener('input', updateWords);
+
+  // ===== Terms config (UI label vs. output builder) =====
+  const defaultTerms = [
+    { id:'t1',  label:'காலம் — இந்த ஒப்பந்தம் 11 மாதங்கள் செல்லுபடியாகும்.',            checked:true,
+      build:d=>`இந்த ஒப்பந்தம் 11 மாதங்கள் செல்லுபடியாகும். (தேதி: ${esc(d.agreementDate)} முதல்)` },
+    { id:'t2',  label:'வாடகை — மாத வாடகை மற்றும் 5-ஆம் தேதிக்குள் செலுத்த வேண்டும்.',     checked:true,
+      build:d=>`மாத வாடகை ரூ.<strong>${esc(d.monthlyRent)}</strong> ( <strong>${esc(d.monthlyRentWords)}</strong> ) ஆகும்; ஒவ்வொரு மாதமும் <strong>5-ஆம் தேதி அல்லது அதற்கு முன்</strong> செலுத்த வேண்டும்.` },
+    { id:'t3',  label:'அட்வான்ஸ் — வட்டி இல்லை; சேதம்/பாக்கி இல்லாமல் திருப்பி.',        checked:true,
+      build:d=>`2-வது நபர், 1-வது நபரிடம் ரூ.<strong>${esc(d.advance)}</strong> ( <strong>${esc(d.advanceWords)}</strong> ) அட்வான்ஸ் வழங்கி பெற்றுக்கொண்டார். ஒப்பந்தம் முடிவில் சேதம்/பாக்கி இன்றித் திருப்பி வழங்கப்படும்; வட்டி இல்லை.` },
+    { id:'t4',  label:'பயன்பாடு — வீடு: குடியிருந்து… / கடை: பெயர் வைத்து நடத்தி…',      checked:true,
+      build:d=>{
+        const useLine = d.isHouse
+          ? 'வீட்டில் குடியிருந்து பயன்படுத்திக் கொண்டு ஒழுங்காக பராமரிக்க வேண்டும்.'
+          : `இடத்தை “${esc(d.shopName||'__________')}” வைத்து நடத்திக் கொண்டு ஒழுங்காக பராமரிக்க வேண்டும்.`;
+        return `2-வது நபர் ${useLine}`;
+      }},
+    { id:'t5',  label:'மின்சாரம்/தண்ணீர் — பயன்படுத்திய கட்டணம் 2-வது நபர் செலுத்த.',     checked:true,
+      build:d=>`பயன்படுத்திய மின்சாரம்/தண்ணீர் கட்டணங்கள் அனைத்தையும் 2-வது நபரே நேரத்துக்கு செலுத்த வேண்டும்.` },
+    { id:'t6',  label:'பராமரிப்பு — சாதாரணம்: 2-வது; முக்கிய/கட்டமைப்பு: 1-வது.',       checked:true,
+      build:d=>`சாதாரண பராமரிப்பு 2-வது நபரின் பொறுப்பு; கட்டிடத்தின் முக்கிய பழுது/கட்டமைப்பு குறை 1-வது நபரின் பொறுப்பு.` },
+    { id:'t7',  label:'ஒப்படை — சேதமின்றி ஒப்படை/அட்வான்ஸில் கழிப்பு சாத்தியம்.',       checked:true,
+      build:d=>`காலம் முடிந்தவுடன் இடத்தை சேதமின்றி 1-வது நபரிடம் ஒப்படைக்க வேண்டும். சேதமிருந்தால் சரிசெய்து கொடுக்க அல்லது அட்வான்ஸில் இருந்து கழித்து மீதியைப் பெற சம்மதிக்கிறார்.` },
+    { id:'t8',  label:'முன் அறிவிப்பு — 30 நாட்கள் எழுத்து மூலம்.',                      checked:true,
+      build:d=>`ஒப்பந்தத்தை முடிக்க இருதரப்பும் <strong>30 நாட்கள்</strong> முன் எழுத்து மூலம் அறிவிக்க வேண்டும்.` },
+    { id:'t9',  label:'தாமதக் கட்டணம் — ₹100/நாள் அல்லது 5% (எதில் அதிகமோ).',           checked:false,
+      build:d=>`வாடகை தாமதமானால் ரூ.100/நாள் அல்லது 5% (எதில் அதிகமோ) தண்டப்பணம் வசூலிக்கப்படும்.` },
+    { id:'t10', label:'சப்-லீஸ்/மாற்றம் — உரிமையாளர் எழுத்து அனுமதி இன்றி கூடாது.',     checked:false,
+      build:d=>`உரிமையாளர் எழுத்து அனுமதி இன்றி மறுவாடகைக்கு விடக் கூடாது; நிரந்தர கட்டமைப்பு மாற்றங்கள் செய்யக்கூடாது.` },
+    { id:'t11', label:'சுத்தம்/பேன்ட் — இயல்பான kulai தவிர சுத்தமாக ஒப்படை.',            checked:false,
+      build:d=>`இடத்தை எப்பொழுதும் சுத்தமாக வைத்துக் கொண்டு, வெளியேறும் போது இயல்பான kulai தவிர சுத்தமாக ஒப்படைக்க வேண்டும்.` },
+    { id:'t12', label:'ஆய்வு உரிமை — 24 மணி முன்னறிவிப்பு.',                              checked:false,
+      build:d=>`24 மணிநேர முன்னறிவிப்புடன் உரிமையாளர் இடத்தைப் பார்வையிட அனுமதி உண்டு.` },
+    { id:'t13', label:'நீதிமன்றம் — சம்பந்தப்பட்ட மாவட்டத்தில்.',                         checked:false,
+      build:d=>`இஒப்பந்தம் தொடர்பான சட்டநடவடிக்கை சம்பந்தப்பட்ட மாவட்ட நீதிமன்றத் துறையிலேயே நடைபெறும்.` },
+    { id:'t14', label:'சாவி/மிட்டார் ரீடிங்/அசைவு லிஸ்ட் — ஒப்படை நாளில் பரிமாற்றம்.',   checked:false,
+      build:d=>`ஒப்படைக்கும் நாளில் சாவி, மிட்டார் ரீடிங், உள்ள பொருட்களின் அசைவு லிஸ்ட் ஆகியவை சரிபார்த்து பரிமாற்றம் செய்ய வேண்டும்.` }
+  ];
+
+  const termsListEl = document.getElementById('termsList');
+  let currentTerms = JSON.parse(JSON.stringify(defaultTerms)); // deep-ish copy
+
+  function renderTerms(){
+    termsListEl.innerHTML = '';
+    currentTerms.forEach((t,i)=>{
+      const wrap = document.createElement('div');
+      wrap.className = 'term-item';
+      wrap.setAttribute('draggable','true');
+      wrap.dataset.id = t.id;
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!t.checked;
+      cb.id = t.id;
+
+      const lab = document.createElement('label');
+      lab.className = 'term-label';
+      lab.setAttribute('for', t.id);
+      lab.innerHTML = t.label;
+
+      const drag = document.createElement('div');
+      drag.className = 'drag-handle';
+      drag.title = 'Drag to reorder';
+      drag.textContent = '☰';
+
+      // keep state in currentTerms when checkbox toggled
+      cb.addEventListener('change', ()=> {
+        const idx = currentTerms.findIndex(x=>x.id===t.id);
+        if(idx>-1) currentTerms[idx].checked = cb.checked;
+      });
+
+      wrap.appendChild(cb);
+      wrap.appendChild(lab);
+      wrap.appendChild(drag);
+      termsListEl.appendChild(wrap);
+
+      // DnD events
+      wrap.addEventListener('dragstart', (e)=>{
+        wrap.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', t.id);
+      });
+      wrap.addEventListener('dragend', ()=>{
+        wrap.classList.remove('dragging');
+      });
+      wrap.addEventListener('dragover', (e)=>{
+        e.preventDefault();
+        const dragging = termsListEl.querySelector('.dragging');
+        if(!dragging || dragging===wrap) return;
+        const rect = wrap.getBoundingClientRect();
+        const before = (e.clientY - rect.top) < rect.height/2;
+        termsListEl.insertBefore(dragging, before ? wrap : wrap.nextSibling);
+      });
+      wrap.addEventListener('drop', (e)=>{
+        e.preventDefault();
+        syncTermsFromDOM();
+      });
+    });
+  }
+
+  function syncTermsFromDOM(){
+    // read DOM order back into currentTerms
+    const order = Array.from(termsListEl.children).map(el=>({
+      id: el.dataset.id,
+      checked: el.querySelector('input[type=checkbox]').checked
+    }));
+    currentTerms = order.map(o=>{
+      const ref = defaultTerms.find(t=>t.id===o.id);
+      return { ...ref, checked:o.checked };
+    });
+  }
+
+  // actions
+  document.getElementById('selectAll').addEventListener('click', ()=>{
+    currentTerms.forEach(t=>t.checked=true); renderTerms();
+  });
+  document.getElementById('clearAll').addEventListener('click', ()=>{
+    currentTerms.forEach(t=>t.checked=false); renderTerms();
+  });
+  document.getElementById('resetOrder').addEventListener('click', ()=>{
+    currentTerms = JSON.parse(JSON.stringify(defaultTerms)); renderTerms();
+  });
+
+  renderTerms();
+
+  // ===== Gather base data =====
+  function gatherBase(){
+    const isHouse = agtEl.value==='house';
+    const ownerRole  = isHouse? 'வீட்டின் உரிமையாளர்' : 'கடை உரிமையாளர்';
+    const tenantRole = isHouse? 'வாடகையாளர்' : 'கடை வாடகையாளர்';
+
+    const ownerFull = `${document.getElementById('ownerFirst').value.trim()} ${document.getElementById('ownerRelation').value} ${document.getElementById('ownerLast').value.trim()}`;
+    const tenantFull = `திரு.${document.getElementById('tenantFirst').value.trim()} ${document.getElementById('tenantRelation').value} ${document.getElementById('tenantLast').value.trim()}`;
+
+    const ownerAddr = `${document.getElementById('ownerDistrict').value} மாவட்டம், ${document.getElementById('ownerTaluk').value} வட்டம், ${document.getElementById('ownerVillage').value}`;
+    const tenantAddr = `${document.getElementById('tenantDistrict').value} மாவட்டம், ${document.getElementById('tenantTaluk').value} வட்டம், ${document.getElementById('tenantVillage').value}`;
+
+    const monthlyRent = document.getElementById('monthlyRent').value;
+    const advance     = document.getElementById('advance').value;
+
+    return {
+      isHouse, ownerRole, tenantRole,
+      agreementDate: formatDateTamil(document.getElementById('agreementDate').value),
+      ownerFull, tenantFull, ownerAddr, tenantAddr,
+      monthlyRent, monthlyRentWords: numberToTamil(monthlyRent),
+      advance, advanceWords: numberToTamil(advance),
+      shopName: document.getElementById('shopName').value.trim(),
+      propertyDetails: document.getElementById('propertyDetails').value.trim(),
+      w1: document.getElementById('w1').value.trim(),
+      w2: document.getElementById('w2').value.trim()
+    };
+  }
+
+  // ===== Build selected terms (respect drag order; no headings in output) =====
+  function buildTerms(d){
+    // ensure latest order/checked
+    syncTermsFromDOM();
+    const parts = [];
+    currentTerms.forEach(term=>{
+      if(term.checked){
+        parts.push(`<p>${term.build(d)}</p>`);
+      }
+    });
+    return parts.join('\n');
+  }
+
+  // ===== Build full HTML =====
+  function buildHtml(d){
+    const title = d.isHouse? 'வீட்டு வாடகை ஒப்பந்த பத்திரம்' : 'கடை வாடகை ஒப்பந்த பத்திரம்';
+    const placeWord = d.isHouse? 'வீட்டு இடத்தை' : 'கடையை';
+    const useWord = d.isHouse
+      ? 'குடியிருந்து பயன்படுத்திக் கொண்டு'
+      : `இடத்தை “${esc(d.shopName||'__________')}” வைத்து நடத்திக் கொண்டு`;
+
+    const witnessesHtml = `
+      <h2>சாட்சிகள்</h2>
+      <table style="border-collapse:collapse;width:100%">
+        <thead>
+          <tr>
+            <th style="border:1px solid #000;padding:6px">#</th>
+            <th style="border:1px solid #000;padding:6px">சாட்சி பெயர்</th>
+            <th style="border:1px solid #000;padding:6px">கையொப்பம்</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="border:1px solid #000;padding:6px">1</td>
+            <td style="border:1px solid #000;padding:6px">${esc(d.w1 || '____________')}</td>
+            <td style="border:1px solid #000;padding:6px">______________________</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #000;padding:6px">2</td>
+            <td style="border:1px solid #000;padding:6px">${esc(d.w2 || '____________')}</td>
+            <td style="border:1px solid #000;padding:6px">______________________</td>
+          </tr>
+        </tbody>
+      </table>`;
+
+    return `<!doctype html><html><head><meta charset="utf-8">
+    <style>body{font-family:Times New Roman, serif;font-size:10pt;line-height:1.5} h1{text-align:center;text-decoration:underline;font-size:24pt}</style></head><body>
+    <h1>${title}</h1>
+    <p><strong>தேதி:</strong> <strong>${esc(d.agreementDate)}</strong></p>
+
+    <p>${esc(d.ownerAddr)} வசிக்கும் திரு.<strong>${esc(d.ownerFull)}</strong> — 1-வது நபர் (${d.ownerRole}),
+    ${esc(d.tenantAddr)} வசிக்கும் <strong>${esc(d.tenantFull)}</strong> — 2-வது நபர் (${d.tenantRole}) ஆகிய நாம் இருவரும் சம்மதித்து இந்த ${title} செய்து கொள்கிறோம்.</p>
+
+    <p>நம்மில் 1-வது நபருக்கு சொந்தமான இதனடியில் கண்ட <strong>${placeWord}</strong> நம்மில் 2-வது நபருக்கு இன்று இருந்து ஒரு (1) வருடத்திற்கு வாடகைக்கு விடுவதாக பேசி அதற்கு நம் இருவரும் சம்மதித்து, இந்நாளில் 2-வது நபரிடம் 1-வது <strong>நபர்</strong> மாத வாடகை ரூ.<strong>${esc(d.monthlyRent)}</strong> ( <strong>${esc(d.monthlyRentWords)}</strong> ) என்று முடிவு செய்து, இதற்காக 2-வது நபரிடம் 1-வது நபர் ரொக்கமாக ரூ.<strong>${esc(d.advance)}</strong> ( <strong>${esc(d.advanceWords)}</strong> ) அட்வான்ஸ் பெற்றுக் கொண்டார்.</p>
+
+    <p>மேற்படி <strong>${placeWord}</strong> 2-வது நபர் ஒப்புக்கொண்டு ${useWord} மாத மாதம் வாடகை ரூ.<strong>${esc(d.monthlyRent)}</strong> ஐ தவறாமல் 1-வது நபரிடம் கொடுத்து வர வேண்டியது.</p>
+
+    <p>வாடகைத் தொகை ஒவ்வொரு மாதமும் <strong>5-ஆம் தேதி அல்லது அதற்கு முன்</strong> கொடுக்கப்பட வேண்டும்.</p>
+
+    ${buildTerms(d)}
+
+    <p><strong>சொத்து விபரம்:</strong><br>${esc(d.propertyDetails)}</p>
+
+    <p style="margin-top:18px">1-வது நபர் (${d.ownerRole}) கையொப்பம்: ____________________________</p>
+    <p><em>(${esc(d.ownerFull)})</em></p>
+
+    <p style="margin-top:10px">2-வது நபர் (${d.tenantRole}) கையொப்பம்: ____________________________</p>
+    <p><em>(${esc(d.tenantFull)})</em></p>
+
+    ${witnessesHtml}
+    </body></html>`;
+  }
+
+  // ===== Buttons =====
+  function gather(){ return gatherBase(); }
+
+  document.getElementById('previewBtn').addEventListener('click', ()=>{
+    const html = buildHtml(gather());
+    document.getElementById('preview').innerHTML = html;
+    document.getElementById('status').textContent = 'Preview updated.';
+  });
+
+  document.getElementById('openPreviewWin').addEventListener('click', ()=>{
+    const html = buildHtml(gather());
+    const w = window.open('about:blank','_blank'); w.document.open(); w.document.write(html); w.document.close();
+  });
+
+  document.getElementById('generate').addEventListener('click', (e)=>{
+    e.preventDefault();
+    const html = buildHtml(gather());
+    const blob = new Blob(['\ufeff' + html], { type:'application/msword' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    const ownerSafe = (document.getElementById('ownerLast').value || 'owner').replace(/[^\w\-]+/g,'_');
+    const datePart  = (document.getElementById('agreementDate').value || '').replace(/-/g,'');
+    const suffix    = document.getElementById('agreementType').value==='house' ? 'House' : 'Shop';
+    a.download = `${ownerSafe}_${suffix}_Agreement_${datePart||''}.doc`; a.click();
+    document.getElementById('status').textContent = 'Document generated.';
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', ()=>{
+    document.getElementById('form').reset();
+    syncTypeUI(); updateWords();
+    // reset terms selection + order
+    currentTerms = JSON.parse(JSON.stringify(defaultTerms));
+    renderTerms();
+    document.getElementById('preview').innerHTML = '<em>Preview இங்கே தோன்றும்…</em>';
+    document.getElementById('status').textContent = 'Cleared.';
+  });
+})();
+</script>
+</body>
+</html>
