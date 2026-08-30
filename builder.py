@@ -1,6 +1,11 @@
 import os
+import sys
 import datetime
 import configparser
+
+# Ensure UTF-8 output in Windows consoles
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 # 1. FIXED TOOLS (Manual links in the script)
 market_platforms = [
@@ -21,26 +26,31 @@ def get_url_from_file(filepath):
     """Reliably reads Windows .url files using configparser and fallback logic"""
     try:
         config = configparser.ConfigParser()
-        config.read(filepath)
-        if 'InternetShortcut' in config:
+        config.read(filepath, encoding='utf-8')
+        if 'InternetShortcut' in config and 'URL' in config['InternetShortcut']:
             return config.get('InternetShortcut', 'URL')
-    except:
+    except Exception:
         pass
     
     try:
         with open(filepath, 'r', encoding='latin-1') as f:
             for line in f:
                 if line.strip().lower().startswith('url='):
-                    return line.split('=')[1].strip()
-    except:
+                    return line.split('=', 1)[1].strip()
+    except Exception:
         return None
 
 def get_file_info(extension):
     mapping = {
         '.pdf': ('pdf', 'Form'),
+        '.doc': ('word', 'Word'),
         '.docx': ('word', 'Word'),
+        '.xls': ('word', 'Excel'),
+        '.xlsx': ('word', 'Excel'),
         '.jpg': ('image', 'JPEG'),
+        '.jpeg': ('image', 'JPEG'),
         '.png': ('image', 'PNG'),
+        '.webp': ('image', 'WEBP'),
     }
     return mapping.get(extension.lower(), ('external', 'File'))
 
@@ -48,27 +58,31 @@ def scan_files():
     form_items = []
     project_items = []
     scanned_links = []
-    seen_links = {item['link'].lower() for item in market_platforms}
+    seen_links = {item['link'].lower().rstrip('/') for item in market_platforms}
     
     # SCAN LINKS FOLDER
     if os.path.exists('links'):
-        for filename in os.listdir('links'):
+        for filename in sorted(os.listdir('links')):
+            if filename.startswith(('.', '~')):
+                continue
             if filename.lower().endswith('.url'):
                 filepath = os.path.join('links', filename)
                 url = get_url_from_file(filepath)
-                if url and url.lower() not in seen_links:
+                if url and url.lower().rstrip('/') not in seen_links:
                     name = os.path.splitext(filename)[0]
                     scanned_links.append({
                         "name": name.replace('_', ' ').title(),
                         "desc": "Web Shortcut",
                         "tag": "Link", "type": "external", "link": url
                     })
-                    seen_links.add(url.lower())
+                    seen_links.add(url.lower().rstrip('/'))
 
-    # SCAN FORMS
+    # SCAN FORMS & DOCUMENTS
     for folder in ['documents', 'images']:
         if os.path.exists(folder):
             for filename in os.listdir(folder):
+                if filename.startswith(('.', '~')):
+                    continue
                 filepath = os.path.join(folder, filename)
                 if os.path.isfile(filepath):
                     mtime = os.path.getmtime(filepath)
@@ -83,15 +97,18 @@ def scan_files():
     # SCAN PROJECTS
     if os.path.exists('projects'):
         for item in os.listdir('projects'):
+            if item.startswith(('.', '~')):
+                continue
             p_path = os.path.join('projects', item)
             if os.path.isfile(p_path) and item.lower().endswith('.html'):
+                name = os.path.splitext(item)[0].replace('_', ' ').title()
                 project_items.append({
-                    "name": item.split('.')[0].replace('_', ' ').title(),
+                    "name": name,
                     "desc": "Web Tool", "tag": "Project", "type": "project", 
                     "link": f"projects/{item}", "time": os.path.getmtime(p_path)
                 })
             elif os.path.isdir(p_path):
-                htmls = [f for f in os.listdir(p_path) if f.lower().endswith('.html')]
+                htmls = [f for f in os.listdir(p_path) if f.lower().endswith('.html') and not f.startswith(('.', '~'))]
                 if htmls:
                     target = 'index.html' if 'index.html' in htmls else htmls[0]
                     project_items.append({
@@ -105,11 +122,11 @@ def scan_files():
     return scanned_links, form_items, project_items
 
 def generate_card(item):
-    # Ensure description is present
     desc = item.get('desc', item.get('description', 'Web Tool'))
+    icon = item['name'][:1].upper() if item.get('name') else '📄'
     return f'''
     <a href="{item['link']}" target="_blank" class="service-card">
-        <div class="icon-box">{item['name'][0]}</div>
+        <div class="icon-box">{icon}</div>
         <div class="info">
             <div class="title">{item['name']}</div>
             <div class="description">{desc}</div>
@@ -119,12 +136,10 @@ def generate_card(item):
 
 def build():
     if not os.path.exists("template.html"):
-        print("❌ template.html not found!")
+        print("[!] template.html not found!")
         return
     
     new_links, forms, projects = scan_files()
-    
-    # MANDATORY: Script links first, then folder links
     all_tools = market_platforms + new_links
     
     with open("template.html", "r", encoding="utf-8") as f:
@@ -136,7 +151,8 @@ def build():
 
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(content)
-    print(f"✅ Dashboard Build Complete!")
+        
+    print("Dashboard Build Complete!")
     print(f"   - Manual Tools: {len(market_platforms)}")
     print(f"   - Folder Links: {len(new_links)}")
     print(f"   - Forms: {len(forms)}")
